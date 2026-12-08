@@ -1,0 +1,172 @@
+/* Rooms list + room detail pages, in the luxe homepage palette (hero-night.html): ink teal, champagne gold, ivory; Antic Didone + Pinyon Script + Lato. */
+:root{
+  --ink:#0E2A30;--ink-2:#0A1F24;--gold:#C8A464;--ivory:#F3EDE2;--side:clamp(20px,3vw,56px);
+  --background:#FBF8F2;--surface-band:#F3EDE2;--surface-card:#FFFFFF;--divider:rgba(14,42,48,.14);--heading:#0E2A30;--body:#4A5A5C;--label-tan:#C8A464;--label-ink:#8A6A33;   /* label-ink: a darker gold so small labels pass 4.5:1 on paper */
+  --action:#0E2A30;--on-action:#F3EDE2;--crest-gold:#C8A464;--control-border:#8C8A84;--error:#A3302A;--book:#C8A464;--book-hover:#B38F50;
+  --head:80px;
+  --serif:"Antic Didone",Didot,"Bodoni 72",Georgia,serif;
+  --script:"Pinyon Script",cursive;
+  --sans:Lato,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  --ease:cubic-bezier(.76,0,.24,1);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--head)}
+body{margin:0;background:var(--background);color:var(--body);font:400 16px/26px var(--sans)}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--crest-gold);outline-offset:2px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--action);color:var(--on-action);padding:8px 16px;z-index:50}
+.skip:focus{left:16px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.missing{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--error)}   /* facts the hotel must confirm */
+
+/* Buttons: secondary outline (DESIGN button-secondary) and the rust booking pill */
+.btn-line{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 24px;border:1px solid var(--action);border-radius:999px;color:var(--action);font:700 14px/20px var(--sans);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;transition:background-color .2s,color .2s,transform .15s}
+.btn-line:hover{background:var(--action);color:var(--ivory)}
+/* arched photos, like the homepage Welcome gallery */
+.rl-ph,.room-ph,.opt-ph{border-radius:999px 999px 0 0 !important}
+.btn-line:active{transform:translateY(1px)}
+.btn-book{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 28px;border:0;border-radius:9999px;background:var(--book);color:#FFFFFF;font:700 14px/20px var(--sans);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:background-color .15s,transform .15s}
+.btn-book:hover{background:var(--book-hover);transform:translateY(-1px)}
+.btn-book:active{transform:translateY(1px)}
+.btn-caps{text-transform:uppercase;letter-spacing:.08em;font-weight:700;font-size:14px}
+/* Top bar: the homepage's .top on a solid ink band; the crest gets the same ivory glow it has at night */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;min-height:var(--head);padding:12px var(--side);background:var(--ink);color:var(--ivory)}
+.top img{display:block;height:52px;width:auto;filter:drop-shadow(0 0 1px rgba(243,237,226,.95)) drop-shadow(0 0 1px rgba(243,237,226,.8)) drop-shadow(0 0 12px rgba(243,237,226,.45))}
+.top nav{display:flex;gap:34px;font:700 11px/1 var(--sans);letter-spacing:.32em;text-transform:uppercase}
+.top nav a{padding:8px 0;border-bottom:1px solid transparent;transition:border-color .2s}
+.top nav a:hover,.top nav a.cta{border-color:var(--gold)}
+
+/* Page header band: ink, with a script eyebrow (still, no write-in) */
+.band{padding:88px 24px 96px;background:var(--ink);color:rgba(243,237,226,.8);text-align:center}
+.band .eyebrow{display:flex;align-items:center;justify-content:center;gap:22px;max-width:none;margin:0 0 12px;font:400 clamp(40px,5vw,56px)/1.2 var(--script);color:var(--gold)}
+.eyebrow::before,.eyebrow::after{content:"";width:64px;height:1px;background:var(--gold)}
+.band h1{margin:0;font:400 clamp(40px,5vw,64px)/1.05 var(--serif);letter-spacing:.02em;text-transform:uppercase;color:var(--ivory)}
+.band p{max-width:640px;margin:20px auto 0;font:400 18px/30px var(--sans)}
+
+/* Facts row with icons (shared) */
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0;padding:0;list-style:none}
+.facts li{display:inline-flex;align-items:center;gap:7px;font:400 14px/22px var(--sans);color:var(--heading)}
+.facts svg,.am svg,.rd-facts svg{flex:none;color:var(--label-ink)}
+
+/* Rooms list (Lodge-style rows): photo | name, line, facts | price + View Room */
+.rl{list-style:none;margin:0 auto;padding:40px 24px 96px;max-width:1200px}
+.rl-row{display:grid;grid-template-columns:320px minmax(0,1fr) 220px;gap:40px;align-items:center;padding:40px 0;border-bottom:1px solid var(--divider)}
+.rl-ph{display:block;aspect-ratio:3/2;overflow:hidden;border-radius:4px}
+.rl-ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.rl-row:hover .rl-ph img{transform:scale(1.03)}
+.rl-row h2{margin:0;font:400 28px/36px var(--serif);color:var(--heading)}
+.rl-row h2 a:hover{color:var(--label-ink)}
+.rl-line{margin:8px 0 16px}
+.rl-price{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.price{margin:0;font:400 14px/22px var(--sans);color:var(--body)}
+.price b{font:400 26px/32px var(--serif);color:var(--heading)}
+
+/* Room detail (Banjaran Lake Villa layout): full-width photo, then one centred column:
+   breadcrumb, rule, uppercase title, facts row, description, terms, price + Book Now, gallery, amenities; "You may also like" cards below */
+.rd-hero{height:min(62vh,600px);overflow:hidden;background:var(--surface-band)}
+.rd-hero img{width:100%;height:100%;object-fit:cover}
+.rd-wrap{max-width:840px;margin:0 auto;padding:32px 24px 80px}
+.crumb{margin:0;font:400 13px/20px var(--sans);color:var(--body)}
+.crumb a{color:var(--label-ink);background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .3s}
+.crumb a:hover{background-size:100% 1px}
+.rd-rule{display:block;width:112px;height:3px;margin:28px 0 32px;background:linear-gradient(90deg,var(--divider) 0 92px,var(--book) 92px)}
+.rd-wrap h1{margin:0;font:400 48px/56px var(--serif);letter-spacing:.04em;text-transform:uppercase;color:var(--heading)}
+.rd-facts{display:flex;flex-wrap:wrap;gap:10px 32px;margin:24px 0 28px;padding:0;list-style:none}
+.rd-facts li{display:inline-flex;align-items:center;gap:8px;font:400 15px/22px var(--sans);color:var(--heading)}
+.rd-desc{margin:0;font:400 16px/28px var(--sans);color:var(--body)}
+.rd-wrap h2{margin:48px 0 16px;font:700 14px/20px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--heading)}
+.rd-book{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:16px 40px;margin:48px 0 0;padding-top:28px;border-top:1px solid var(--divider)}
+.rd-price{margin:0;font:400 14px/22px var(--sans);color:var(--body)}
+.rd-price b{font:700 20px/28px var(--sans);color:var(--heading)}
+.rd-book .room-book{width:auto;min-width:200px;padding:0 32px}
+/* King / Twin options: wide photo rows, sides swapped, each with its own price and Book button */
+.opts{margin:56px calc((100% - min(1120px,100vw - 64px))/2) 0}
+.opt{display:grid;grid-template-columns:3fr 2fr;align-items:center}
+.opt + .opt{margin-top:40px}
+.opt:nth-child(even){grid-template-columns:2fr 3fr}
+.opt:nth-child(even) .opt-ph{order:2}
+.opt-ph{aspect-ratio:3/2;overflow:hidden}
+.opt-ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.opt:hover .opt-ph img{transform:scale(1.02)}
+.opt-tx{padding:24px 56px;text-align:center}
+.opt-tx p{margin:0;font:400 16px/26px var(--sans);color:var(--body)}
+.opt-tx .opt-room{font:700 12px/16px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--label-ink)}
+.opts .opt-tx h3{margin:12px 0 8px;font:400 56px/64px var(--serif);color:var(--heading)}
+.opt-tx .rd-price{margin:24px 0 20px;padding-top:24px;border-top:1px solid var(--divider)}
+.opts .tax{margin-top:32px}
+.am{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px;margin:0;padding:0;list-style:none}
+.am li{display:flex;align-items:center;gap:12px;font:400 15px/22px var(--sans);color:var(--heading)}
+/* "You may also like": the homepage room cards (keep in step with .room* in index.html) */
+.rd-more{padding:80px 24px 96px;background:var(--surface-band)}
+.rd-more-in{max-width:1200px;margin:0 auto}
+.rd-more h2{margin:0;font:400 36px/44px var(--serif);letter-spacing:.06em;text-transform:uppercase;color:var(--heading)}
+.rd-more-tag{margin:6px 0 32px;font:700 13px/20px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--heading)}
+.more-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin:0;padding:0;list-style:none}
+.room{display:flex;flex-direction:column;align-items:center;text-align:center}
+.room-ph{display:block;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:2px}
+.room-ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.room:hover .room-ph img{transform:scale(1.03)}
+.room h3{margin:20px 0 8px;font:400 19px/26px var(--serif);letter-spacing:.08em;text-transform:uppercase;color:var(--heading)}
+.room h3 a:hover{color:var(--label-ink)}
+.room-desc{flex:1;margin:0 0 6px;font:400 14px/22px var(--sans);color:var(--body)}
+.room-more{display:inline-flex;align-items:center;min-height:44px;font:700 11px/16px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--label-ink);background:linear-gradient(currentColor,currentColor) 0 calc(50% + 11px)/100% 1px no-repeat;transition:color .2s}
+.room-more:hover{color:var(--heading)}
+.room-price{margin:4px 0 14px;font:700 16px/24px var(--sans);color:var(--heading)}
+/* Book Now: the homepage's gold pill (ink text: white on gold is too faint); turns ink on hover */
+.room-book{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:1px solid var(--book);border-radius:999px;background:var(--book);color:var(--ink-2);font:700 12px/16px var(--sans);letter-spacing:.2em;text-transform:uppercase;transition:background-color .2s,color .2s,border-color .2s}
+.room-book:hover,.room-book:active{background:var(--ink);border-color:var(--ink);color:var(--ivory)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Terms & conditions and cancellation policy (official rooms page) */
+.terms{margin:0;padding:0;list-style:none;border-top:1px solid var(--divider)}
+.terms li{padding:12px 0;border-bottom:1px solid var(--divider);font:400 15px/24px var(--sans);color:var(--heading)}
+.terms-note{margin:16px 0 0;padding:12px 16px;border-left:3px solid var(--error);background:#FFFFFF;font:400 14px/22px var(--sans);color:var(--heading)}
+.rd-wrap h3,.rl-terms h3{margin:32px 0 12px;font:400 24px/30px var(--serif);color:var(--heading)}
+.cancel{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.cancel h4{margin:0 0 8px;font:700 12px/16px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--label-ink)}
+.rl-terms{max-width:1200px;margin:0 auto;padding:0 24px 96px}
+.rl-terms h2{margin:0 0 20px;font:400 28px/36px var(--serif);color:var(--heading)}
+.tax{margin:16px 0 0;font:400 12px/18px var(--sans);color:var(--body);text-align:center}
+
+/* Footer and phone action bar */
+.sticky{display:none}
+
+@media (max-width:1099px){
+  .rl-row{grid-template-columns:260px minmax(0,1fr);gap:24px 32px}
+  .rl-price{grid-column:2;flex-direction:row;justify-content:space-between;text-align:left}
+  .more-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:767px){
+  :root{--head:68px}
+  .top img{height:44px}
+  .top nav a:not(.cta){display:none}
+  .cancel{grid-template-columns:1fr}
+  .rl-terms{padding:0 16px 64px}
+  .band{padding:64px 16px}
+  .band h1{font-size:36px;line-height:44px}
+  .eyebrow::before,.eyebrow::after{width:28px}
+  .wrap{padding:0 16px}
+  .rl{padding:16px 16px 64px}
+  .rl-row{grid-template-columns:1fr;gap:16px;padding:32px 0}
+  .rl-price{grid-column:auto;flex-wrap:wrap}
+  .rd-hero{height:42vh}
+  .rd-wrap{padding:24px 16px 56px}
+  .rd-wrap h1{font-size:32px;line-height:40px}
+  .rd-book{justify-content:space-between}
+  .rd-book .room-book{flex:1}
+  .opts{margin:40px -16px 0}
+  .opt,.opt:nth-child(even){grid-template-columns:1fr}
+  .opt:nth-child(even) .opt-ph{order:0}
+  .opt-tx{padding:28px 24px 8px}
+  .opts .opt-tx h3{font-size:44px;line-height:52px}
+  .opts .tax{padding:0 16px}
+  .am{grid-template-columns:1fr}
+  .rd-more{padding:56px 16px 64px}
+  .rd-more h2{font-size:28px;line-height:36px}
+  .more-grid{grid-template-columns:1fr;gap:48px}
+  body{padding-bottom:56px}
+  .sticky{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--action)}
+  .sticky a{display:flex;align-items:center;justify-content:center;min-height:56px;color:var(--on-action);font:700 13px/20px var(--sans);letter-spacing:.08em;text-transform:uppercase}
+  .sticky a+a{border-left:1px solid rgba(255,255,255,.2)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

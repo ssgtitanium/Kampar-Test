@@ -1,0 +1,34 @@
+---
+// Site footer on every page. On the homepage its Dining and Reviews links stay on the page; elsewhere they go to index.html.
+// Anything passed in (the homepage's photo credits) goes under the grid.
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+const to = (id: string) => (home ? '' : 'index.html') + '#' + id;
+---
+<footer class="ft">
+  <div class="ft-in">
+    <div class="ft-grid">
+      <a class="ft-brand" href="index.html" aria-label="Grand Kampar Hotel, home">
+        <img src="crest.png" alt="" width="104" height="52" loading="lazy">
+        <span class="ft-loc">Kampar &middot; Perak</span>
+        <span class="ft-name">Grand<br>Kampar</span>
+        <i aria-hidden="true"></i>
+        <span class="ft-scr">Hotel</span>
+      </a>
+      <figure class="ft-draw"><img src="blueprint.webp" alt="Line drawing of the Grand Kampar Hotel building" width="1691" height="930" loading="lazy"></figure>
+      <div class="ft-cell"><h2>Address</h2><p>2188, Jalan Timah<br>Bandar Baru, 31900 Kampar<br>Perak, Malaysia</p></div>
+      <div class="ft-cell"><h2>Social media</h2>
+        <!-- Newsletter: add an email sign-up with a PDPA consent box here once the hotel picks a mailing service, and a WhatsApp channel link once one exists. -->
+        <ul class="ft-social">
+          <li><a href="https://www.facebook.com/GrandKamparHotel/" target="_blank" rel="noopener" aria-label="Grand Kampar Hotel on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.6 23v-8.3H6.8v-3.3h2.8V9c0-2.8 1.7-4.4 4.3-4.4 1.2 0 2.5.2 2.5.2v2.8h-1.4c-1.4 0-1.8.9-1.8 1.8v2h3.1l-.5 3.3h-2.6V23z"/></svg></a></li>
+          <li><a href="https://www.instagram.com/grandkamparhotel/" target="_blank" rel="noopener" aria-label="Grand Kampar Hotel on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".6" fill="currentColor"/></svg></a></li>
+        </ul>
+      </div>
+      <div class="ft-cell"><h2>Reservations</h2><ul><li><a href="tel:+6054662111">+60 5-466 2111</a></li><li>Fax +60 5-466 3222</li><li><a class="ft-mail" href="mailto:inquiry@grandkamparhotel.com.my">inquiry@grandkamparhotel.com.my</a></li></ul></div>
+      <div class="ft-base">
+        <p>&copy; 2026 Grand Kampar Hotel Sdn Bhd &middot; Co. Regn. No. 196501000446 (6240-T) &middot; <a href="https://www.grandkamparhotel.com.my/wp-content/uploads/2025/07/GKH-PERSONAL-DATA-PROTECTION-NOTICE.pdf" target="_blank" rel="noopener">PDPA notice</a></p>
+        <ul><li><a href="rooms.html">Rooms &amp; Suites</a></li><li><a href={to("dn-title")}>Dining</a></li><li><a href="https://www.grandkamparhotel.com.my/meetings-in-kampar/" target="_blank" rel="noopener">Meetings &amp; events</a></li><li><a href={to("rv-title")}>Reviews</a></li><li><a href="https://system.idb.com.my/rev/booking/gkh" target="_blank" rel="noopener">Book now</a></li></ul>
+      </div>
+    </div><slot />
+  </div>
+</footer>

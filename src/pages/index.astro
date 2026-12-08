@@ -1,0 +1,1366 @@
+---
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+---
+<Base>
+<Fragment slot="head">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero preview (day and night) — Grand Kampar Hotel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="footer.css">
+<link href="https://fonts.googleapis.com/css2?family=Antic+Didone&family=Pinyon+Script&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style is:inline>
+/* Palette: deep teal ink, champagne gold, ivory (see DESIGN.md). */
+:root{--ink:#0E2A30;--ink-2:#0A1F24;--gold:#C8A464;--gold-hover:#B38F50;--ivory:#F3EDE2;--side:clamp(20px,3vw,56px);
+  --display:"Antic Didone","Didot","Bodoni 72",Georgia,serif;--script:"Pinyon Script",cursive;--sans:Lato,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.76,0,.24,1);--out:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--ivory);font:400 16px/1.6 var(--sans)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+.hero{position:relative;height:max(100svh,620px);overflow:hidden;background:var(--ink);
+  --ax:33vw;--ay:30vh;--ar:17vw}
+
+/* 1. intro screen */
+.bgword{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%) rotate(-8deg);font:400 min(34vw,52vh)/1 var(--script);color:var(--ivory);opacity:0;white-space:nowrap;pointer-events:none;animation:bgword 1.4s var(--out) .1s forwards}
+@keyframes bgword{from{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.06)}to{opacity:.07;transform:translate(-50%,-54%) rotate(-8deg) scale(1)}}
+.intro-name{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;opacity:0;animation:in .9s var(--out) .3s forwards,out .5s ease 2.2s forwards}
+.intro-name b{display:block;font:400 clamp(30px,3.4vw,52px)/.95 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.intro-name i{display:block;margin-top:-.15em;font:400 clamp(26px,2.6vw,40px)/1 var(--script);color:var(--gold)}
+.side{position:absolute;top:50%;transform:translateY(-50%);font:700 11px/1 var(--sans);letter-spacing:.5em;text-transform:uppercase;opacity:0;animation:in .9s var(--out) .55s forwards}
+.side-l{left:calc(var(--side) + 4vw)}.side-r{right:calc(var(--side) + 4vw)}
+
+/* 2. arch opens, then grows to fill the screen */
+.arch{position:absolute;inset:0;clip-path:inset(100% var(--ax) 0 var(--ax) round var(--ar) var(--ar) 0 0);animation:arch 2.5s 1s forwards}
+@keyframes arch{
+  0%{clip-path:inset(100% var(--ax) 0 var(--ax) round var(--ar) var(--ar) 0 0);animation-timing-function:var(--out)}
+  34%{clip-path:inset(var(--ay) var(--ax) 0 var(--ax) round var(--ar) var(--ar) 0 0)}
+  52%{clip-path:inset(var(--ay) var(--ax) 0 var(--ax) round var(--ar) var(--ar) 0 0);animation-timing-function:var(--ease)}
+  100%{clip-path:inset(0 0 0 0 round 0 0 0 0)}}
+.arch img.night{z-index:1;visibility:hidden;filter:brightness(.82)}   /* the scrim is lighter for the day photo; this keeps the night one as dark as before and fades with it */
+.arch canvas{z-index:1;pointer-events:none}
+.hero.is-night .arch img.night{visibility:visible}
+.arch{container-type:size}
+.arch img,.arch canvas{position:absolute;left:50%;top:60%;translate:-50% -60%;width:max(100cqw,149.66cqh);height:max(100cqh,66.82cqw);display:block;transform:scale(1.22);animation:settle 3.4s var(--out) 1s forwards}
+@keyframes settle{to{transform:scale(1)}}
+.arch::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(10,31,36,.24) 0%,rgba(10,31,36,0) 30%,rgba(10,31,36,0) 62%,rgba(10,31,36,.4) 100%);opacity:0;animation:in 1s ease 2.6s forwards}
+
+/* 3. the name lands, the script writes in, the bar opens */
+.scrim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 50% 46% at 50% 52%,rgba(6,16,19,.5) 0%,rgba(6,16,19,.38) 35%,rgba(6,16,19,.16) 66%,rgba(6,16,19,0) 100%);opacity:0;animation:in 1.4s ease 3.2s forwards}   /* a soft dark glow behind the name, once the arch has filled the screen */
+.name{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);text-align:center;margin:0;font:400 min(15.5vw,27vh)/.86 var(--display);text-transform:uppercase;letter-spacing:.01em;color:var(--ivory);text-shadow:0 4px 40px rgba(10,31,36,.45)}
+.name .ln{display:block;overflow:hidden;padding-top:.06em}
+.name .ch{display:inline-block;transform:translateY(105%);animation:rise 1.1s var(--out) calc(3.15s + var(--i)*.05s) forwards}
+@keyframes rise{to{transform:none}}
+.name .scr{position:absolute;left:50%;bottom:-.78em;margin-left:1.9em;font:400 .52em/1.3 var(--script);text-transform:none;color:#E3C88E;letter-spacing:0;clip-path:inset(0 100% 0 0);animation:write 1.3s var(--ease) 3.9s forwards}
+@keyframes write{to{clip-path:inset(0 -10% 0 0)}}
+.bar{position:absolute;left:50%;bottom:clamp(36px,9vh,96px);transform:translateX(-50%);width:min(1180px,calc(100% - 2*var(--side)));display:flex;align-items:center;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(10,31,36,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(200,164,100,.5);box-shadow:0 18px 50px rgba(5,16,19,.55);clip-path:inset(0 50% 0 50% round 999px);animation:bar 1s var(--ease) 4.2s forwards}
+@keyframes bar{to{clip-path:inset(0 0 0 0 round 999px)}}
+.bar.done{animation:none;clip-path:none}
+/* booking strip: same fields and script as the live homepage, in the luxe palette */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#booking-form{flex:1;display:flex;align-items:center;min-width:0}
+.bk{position:relative;display:flex;align-items:center;gap:10px;min-width:0;height:48px;padding:0 14px;border-radius:999px;color:var(--ivory)}
+.bk:not(.bk-dates){flex:1}
+.bk.bk-rooms{flex:1.25}.bk.bk-guests{flex:1.6}.bk-dates{flex:1.6;position:static}
+.bk + .bk{background:linear-gradient(rgba(200,164,100,.45),rgba(200,164,100,.45)) left center/1px 22px no-repeat}
+.bk.open + .bk{background-image:none}
+.bk > svg{display:none}
+.bk.open{background:rgba(200,164,100,.16)}
+.bk-btn,.bk input{font:700 14px/22px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:inherit}
+.bk-btn{flex:1;min-width:0;height:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0;border:0;background:none;cursor:pointer;text-align:left}
+.bk-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{flex:none;color:var(--gold);transition:transform .2s}.bk.open .chev{transform:rotate(180deg)}
+.bk input{flex:1;min-width:0;border:0;background:transparent;padding:0}
+.bk input::placeholder{color:var(--ivory);opacity:1}
+.bk input:focus{outline:none}
+.bk:focus-within{outline:1px solid var(--gold);outline-offset:-1px}
+.updown{display:flex;flex-direction:column;flex:none;margin-right:-6px}
+.updown button{width:28px;height:22px;border:0;background:none;color:var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.updown button:disabled{opacity:.3;cursor:default}
+.btn-check{flex:none;height:48px;margin-left:6px;padding:0 26px;border:0;border-radius:999px;background:var(--gold);color:var(--ink-2);font:700 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:background .2s}
+.btn-check:hover{background:var(--gold-hover)}
+.pop{display:none;position:absolute;bottom:calc(100% + 14px);z-index:6;background:var(--ink);color:var(--ivory);border:1px solid rgba(200,164,100,.35);border-radius:18px;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+.bk.open > .pop{display:block}
+.pop-close{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--gold);font:400 22px/1 var(--sans);cursor:pointer}
+.bk-guests .pop{left:0;width:100%;min-width:250px;padding:28px}
+.step+.step{margin-top:18px}
+.step-lab{display:block;margin-bottom:10px;font:700 11px/16px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.step-row{display:flex;height:42px;border:1px solid rgba(243,237,226,.3);border-radius:999px;overflow:hidden}
+.step-row button{width:46px;border:0;background:none;color:var(--ivory);font:400 20px/1 var(--sans);cursor:pointer}
+.step-row button:hover:not(:disabled){background:rgba(200,164,100,.16)}
+.step-row button:disabled{opacity:.35;cursor:default}
+.step-row input{flex:1;min-width:0;border:0;text-align:center;background:none;color:var(--ivory);font:400 16px/22px var(--sans)}
+.bk-dates .pop{left:50%;transform:translateX(-50%);width:min(760px,100%);padding:20px 40px 26px}
+.cal-nav{position:absolute;top:18px;width:36px;height:36px;border:0;background:none;color:var(--gold);font:400 24px/1 var(--sans);cursor:pointer}
+.cal-nav:disabled{opacity:.3;cursor:default}
+.cal-prev{left:12px}.cal-next{right:12px}
+.cal-months{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.cal-title{margin:0 0 16px;text-align:center;font:400 20px/40px var(--display);letter-spacing:.12em;text-transform:uppercase}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0;text-align:center}
+.cal-dow{font:700 11px/28px var(--sans);letter-spacing:.1em;color:var(--gold)}
+.cal-day{height:36px;border:0;border-radius:999px;background:none;color:var(--ivory);font:400 14px/36px var(--sans);cursor:pointer}
+.cal-day:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--gold)}
+.cal-day:disabled{opacity:.3;cursor:default}
+.cal-day.in{border-radius:0;background:rgba(200,164,100,.16)}
+.cal-day.start,.cal-day.end{background:var(--gold);color:var(--ink-2);font-weight:700}
+.cal-hint{margin:12px 0 0;text-align:center;font:400 13px/20px var(--sans);color:rgba(243,237,226,.75)}
+.select-dates,.close-dates{display:none}
+@media (min-width:900px) and (max-width:1199px){
+  .bar{padding:6px 6px 6px 8px}
+  .bk{gap:6px;padding:0 10px}
+  .bk-btn,.bk input{font-size:13px;letter-spacing:.04em}
+  .btn-check{padding:0 18px;letter-spacing:.12em}
+  .bk-dates{flex:1.76}.bk.bk-promo{flex:.86}
+}
+/* under 900px the strip folds into one button that opens the fields full screen */
+@media (max-width:899px){
+  .bar{left:var(--side);right:var(--side);width:auto;transform:none;padding:8px;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .select-dates{display:flex;align-items:center;justify-content:center;width:100%;height:48px;border:0;border-radius:999px;background:var(--gold);color:var(--ink-2);font:700 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
+  #booking-form{display:none}
+  #booking-form.open{display:flex;flex-direction:column;align-items:stretch;gap:4px;position:fixed;inset:0;z-index:40;padding:20px var(--side) 32px;overflow:auto;background:var(--ink)}
+  #booking-form.open .bk{flex:none;flex-wrap:wrap;align-content:flex-start;height:auto;min-height:60px;padding:0 4px;border-radius:0;border-bottom:1px solid rgba(200,164,100,.3);background-image:none}
+  #booking-form.open .bk.open{background:none}
+  #booking-form.open .bk-btn{height:auto;min-height:60px}
+  #booking-form.open .pop{position:static;transform:none;width:100%;margin:0 0 16px;border:0;box-shadow:none;background:rgba(200,164,100,.08)}
+  #booking-form.open .cal-months{grid-template-columns:1fr;gap:24px}
+  #booking-form.open .bk-dates .pop{padding:20px 12px 24px}
+  #booking-form.open .btn-check{margin:20px 0 0;height:54px}
+  .close-dates{display:block;align-self:flex-end;min-width:44px;min-height:44px;border:0;background:none;color:var(--gold);font:700 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
+}
+.sw{display:flex;align-items:center;gap:10px;padding:8px 0;background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+.sw span{min-width:6.2em;text-align:left}
+.sw i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(200,164,100,.22);transition:background .5s,box-shadow .5s}
+.sw[aria-checked=true] i{background:transparent;box-shadow:inset 3px -2px 0 0 var(--gold)}
+/* the hotel video plays inside the arch in place of the pool photos (and their day/night switch) */
+.arch video{position:absolute;left:50%;top:50%;z-index:1;width:max(100cqw,225.35cqh);aspect-ratio:16/9;object-fit:cover;translate:-50% -39.44%;transform:scale(1.22);animation:settle 3.4s var(--out) 1s forwards}   /* the file's bottom 228 of 1080 rows are blank white: only the picture above them covers the screen */
+.sw[role=switch]{display:none}.vid-sw span{min-width:0}
+.wipe{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+/* arch reveal: an ivory panel rises from the bottom as you scroll, then builds in (crest, line, caption, headline) */
+.rvl{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:24px var(--side);background:var(--ivory);color:var(--ink);text-align:center;clip-path:inset(100% 50% 0% 50% round 999vw 999vw 0 0);pointer-events:none}
+.rvl-top{display:flex;align-items:center;gap:clamp(24px,5vw,64px);font:700 11px/1 var(--sans);letter-spacing:.5em;text-transform:uppercase}
+.rvl-top img{display:block;height:56px;width:auto}
+.rvl-line{width:1px;height:clamp(44px,10vh,110px);margin:20px 0;background:var(--ink);opacity:.45;transform-origin:top}
+/* "Welcome" in script, as SVG letters a pen stroke draws on scroll */
+.rvl-cap{display:block;height:clamp(48px,5.9vw,85px);width:auto;margin:clamp(8px,1.4vw,16px) 0;overflow:visible;color:var(--gold-hover)}
+/* without the scroll scene the word simply shows; the scene sets the pen state */
+.rvl-cap path{fill:currentColor;stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:0}
+.rvl-h{margin:clamp(16px,3vh,36px) 0 0;font:400 min(8.4vw,14vh)/.95 var(--display);letter-spacing:.01em;text-transform:uppercase}
+.rvl-h .ln{display:block;overflow:hidden;padding-top:.04em}.rvl-h .ln span{display:block}
+.rvl-tag{justify-content:center;margin-top:clamp(18px,3vh,32px)}
+.rvl:has(.rvl-in){justify-content:flex-start;padding-top:0;padding-bottom:0}
+.rvl.on{pointer-events:auto}
+.rvl-in{flex:none;width:100%}
+/* the title fills most of the first screen, so the top of the photo peeks in under it once it is built */
+.rvl-head{min-height:84svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:24px}
+.rvl-in .welcome-in{text-align:left;padding-bottom:clamp(56px,10vh,120px)}
+@media (max-width:899px){.rvl-in .welcome-in{padding-bottom:120px}}
+@media (max-width:599px){.rvl-h{font-size:11vw}.rvl-tag{letter-spacing:.2em}.rvl-tag::before{display:none}}
+.wipe i{position:absolute;inset:0;transform:translateY(-101%)}
+.w-gold{background:var(--gold)}.w-ink{background:var(--ink)}
+.wipe.go .w-gold{animation:sweep 1.25s var(--ease)}
+.wipe.go .w-ink{animation:sweep 1.25s var(--ease) .14s}
+@keyframes sweep{from{transform:translateY(-101%)}to{transform:translateY(101%)}}
+
+/* top bar */
+.top{position:absolute;inset:0 0 auto;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:20px var(--side);opacity:0;animation:in 1s var(--out) .4s forwards}
+.top img{display:block;height:52px;width:auto;transition:filter .6s}
+.hero.is-night .top img{filter:drop-shadow(0 0 1px rgba(243,237,226,.95)) drop-shadow(0 0 1px rgba(243,237,226,.8)) drop-shadow(0 0 12px rgba(243,237,226,.45))}
+.top nav{display:flex;gap:34px;font:700 11px/1 var(--sans);letter-spacing:.32em;text-transform:uppercase}
+.top nav a{padding:8px 0;border-bottom:1px solid transparent;transition:border-color .2s}
+.top nav a:hover{border-color:var(--gold)}
+.top nav a.cta{border-color:var(--gold)}
+
+@keyframes in{to{opacity:1}}
+@keyframes out{to{opacity:0}}
+
+.note{padding:14px var(--side);background:var(--ink-2);color:rgba(243,237,226,.6);font-size:13px;text-align:center}
+
+
+/* ---------- after the hero: the live homepage's sections, in the luxe palette ---------- */
+:root{--paper:#FBF8F2;--line:rgba(14,42,48,.14);--muted:#4A5A5C;--gold-ink:#80602C}   /* gold for small text and icons on light grounds: 5.0:1 on ivory */
+[hidden]{display:none!important}
+.sec-tag{display:flex;align-items:center;gap:18px;margin:0;font:700 11px/16px var(--sans);letter-spacing:.32em;text-transform:uppercase;color:var(--gold-ink)}
+.sec-tag::before{content:"";flex:none;width:48px;height:1px;background:currentColor}
+
+/* Welcome: arched gallery photo (echoes the opening arch), text on ivory */
+.welcome{background:var(--ivory);color:var(--ink);padding:clamp(80px,10vw,150px) var(--side)}
+.welcome-in{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:5fr 6fr;gap:clamp(40px,7vw,110px);align-items:center}
+.gallery{margin:0}
+.g-main{position:relative;aspect-ratio:4/5;border-radius:999px 999px 0 0;overflow:hidden;background:#E4DCCD}
+.g-main img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .35s ease}
+.g-main img.g-new{position:absolute;inset:0}
+@media (prefers-reduced-motion:no-preference){.g-main img.drift{animation:g-drift 9s ease-out forwards}}
+@keyframes g-drift{from{transform:scale(1)}to{transform:scale(1.07)}}
+.g-bar{display:flex;align-items:center;gap:12px;margin-top:16px}
+.g-nav{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0 0 4px;border:1px solid rgba(14,42,48,.25);border-radius:50%;background:none;color:var(--ink);font:400 26px/1 var(--display);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.g-nav:hover{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.g-thumbs{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0;padding:0;list-style:none}
+.g-thumbs button{display:block;width:100%;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;opacity:.45;transition:opacity .2s}
+.g-thumbs button[aria-current="true"],.g-thumbs button:hover{opacity:1}
+.g-thumbs img{width:100%;height:100%;object-fit:cover;display:block;border-radius:999px 999px 0 0}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes write-in{to{clip-path:inset(-10% -10% -10% -10%)}}
+.welcome .tagline{margin:24px 0 0}
+.welcome-in .lede{margin:0;max-width:19em;font:400 clamp(28px,2.9vw,40px)/1.22 var(--display);color:var(--ink)}
+.welcome-in .lede::after{content:"";display:block;width:48px;height:1px;margin-top:clamp(24px,3vw,36px);background:var(--gold-hover)}
+.about{margin:clamp(22px,2.6vw,32px) 0 0;max-width:34em}
+.about p{margin:0 0 16px;font:400 16px/28px var(--sans);color:var(--muted)}
+.read-more{display:inline-flex;align-items:center;gap:10px;min-height:40px;margin-left:-12px;padding:6px 14px 6px 12px;border:0;border-radius:999px;background:transparent;cursor:pointer;font:700 11px/20px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--gold-ink);transition:background-color .2s}
+.read-more .pm{position:relative;width:20px;height:20px;border:1px solid currentColor;border-radius:50%;flex:none}
+.read-more .pm::before,.read-more .pm::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:1px;background:currentColor;transform:translate(-50%,-50%);transition:transform .25s ease}
+.read-more .pm::after{transform:translate(-50%,-50%) rotate(90deg)}
+.read-more[aria-expanded="true"] .pm::after{transform:translate(-50%,-50%) rotate(0deg)}
+.read-more:hover,.read-more:focus-visible{background:rgba(200,164,100,.14)}
+.facts{margin:40px 0 0;padding:32px 0 0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid var(--line)}
+.fact{display:flex;gap:14px;align-items:flex-start}
+.fact svg{flex:none;color:var(--gold-ink);margin-top:2px}
+.fact-lab{display:block;font:700 11px/16px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
+.fact-val{display:block;margin-top:6px;font:400 15px/24px var(--sans);color:var(--muted)}
+.temp{font:400 28px/32px var(--display);color:var(--ink)}
+@media (max-width:899px){.welcome-in{grid-template-columns:1fr}.gallery{max-width:460px}}
+@media (max-width:767px){.facts{grid-template-columns:1fr}.sec-tag{letter-spacing:.24em}.welcome .tagline::before{display:none}.rooms .rs-top{flex-direction:column;align-items:flex-start;gap:0}.rooms .rs-top h2{font-size:34px;line-height:1.05;white-space:nowrap}.rooms .rooms-all{min-height:36px}}
+
+/* Rooms & Suites (full-photo slider): the current room's photo fills the section, the others wait as a row of cards.
+   Each photo carries --p, its place in the queue (0 = background); the next card grows into the background. */
+.rooms{--cw:clamp(150px,13.5vw,220px);--ch:calc(var(--cw)*1.45);--gap:20px;--x0:46%;--yb:104px;position:relative;height:clamp(640px,calc(100vh - 145px),820px);overflow:hidden;background:var(--ink-2);color:var(--ivory);isolation:isolate}
+.rs{position:absolute;z-index:2;left:calc(var(--x0) + (var(--p) - 1)*(var(--cw) + var(--gap)));bottom:var(--yb);width:var(--cw);height:var(--ch);overflow:hidden;border-radius:4px;box-shadow:0 12px 28px rgba(10,31,36,.35);
+  transition:left .9s cubic-bezier(.6,.05,.2,1),bottom .9s cubic-bezier(.6,.05,.2,1),width .9s cubic-bezier(.6,.05,.2,1),height .9s cubic-bezier(.6,.05,.2,1),border-radius .9s,opacity .5s}
+.rs.on{z-index:1;left:0;bottom:0;width:100%;height:100%;border-radius:0;box-shadow:none}
+.rs.under{z-index:0}
+.rs.snap{transition:none}
+.rs.cut{transition:none;opacity:0}
+.rs img{display:block;width:100%;height:100%;object-fit:cover}
+.rs::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,31,36,.8),rgba(10,31,36,0) 60%)}
+.rs::before{content:"";position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .9s;background:linear-gradient(90deg,rgba(10,31,36,.78),rgba(10,31,36,.42) 45%,rgba(10,31,36,.08)),linear-gradient(0deg,rgba(10,31,36,.6),rgba(10,31,36,0) 45%),linear-gradient(180deg,rgba(10,31,36,.8),rgba(10,31,36,0) 25%)}   /* background scrim: keeps the white text readable on any photo; fades in and out with the move */
+.rs.on::before{opacity:1}
+.rs.snap::before,.rs.cut::before,.rs.snap button,.rs.cut button{transition:none}
+.rs button{transition:opacity .3s .6s;position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;border:0;background:none;color:var(--ivory);text-align:left;cursor:pointer}
+.rs button:focus-visible{outline-offset:-4px}
+.rs.on button{visibility:hidden;opacity:0;transition:none}
+.rs button span{font:400 12px/18px var(--sans)}
+.rs button b{font:500 18px/22px var(--display);text-transform:uppercase;letter-spacing:.04em}
+.rs-top{position:absolute;z-index:3;top:32px;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 max(24px,calc(50% - 600px))}
+.rs-top h2{margin:0;font:400 clamp(44px,4.6vw,64px)/1.08 var(--display);letter-spacing:-.01em;text-transform:uppercase}   /* same as the room names */
+.rooms-all{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:700 14px/20px var(--sans)}
+.rooms-all:hover{text-decoration:underline;text-underline-offset:6px}
+.rs-text{position:absolute;z-index:3;left:max(24px,calc(50% - 600px));bottom:var(--yb);width:min(36%,460px);visibility:hidden}
+.rs-text.on{visibility:visible}
+.rs-text > *{overflow:hidden;margin:0}
+.rs-kick{font:400 15px/24px var(--sans)}
+.rs-kick::before{content:"";display:block;width:32px;height:3px;margin-bottom:14px;background:var(--ivory)}
+.rs-text h3{margin:6px 0 12px;font:400 clamp(44px,4.6vw,64px)/1.08 var(--display);letter-spacing:-.01em;text-transform:uppercase}
+.rs-text h3 span{display:block;overflow:hidden}
+.rs-text h3 i{display:block;font-style:normal}
+.rs-desc{font:400 16px/26px var(--sans)}
+.rs-price{margin-top:12px !important;font:400 14px/30px var(--sans)}
+.rs-price b{font:400 24px/30px var(--display)}
+.rs-view{display:inline-flex;align-items:center;min-height:48px;margin-top:20px !important;padding:0 28px;border-radius:9999px;background:var(--gold);color:var(--ivory);font:700 13px/16px var(--sans);letter-spacing:.08em;text-transform:uppercase;transition:background-color .2s,color .2s}
+.rs-view:hover{background:var(--gold-hover)}
+/* text slides up into place, line by line */
+.rs-text.on .rs-kick,.rs-text.on i,.rs-text.on .rs-desc,.rs-text.on .rs-price,.rs-text.on .rs-view{animation:rs-up .7s .35s cubic-bezier(.2,.7,.2,1) both}
+.rs-text.on h3 span + span i{animation-delay:.45s}.rs-text.on .rs-desc{animation-delay:.55s}.rs-text.on .rs-price{animation-delay:.62s}.rs-text.on .rs-view{animation-delay:.7s}
+@keyframes rs-up{from{opacity:0;transform:translateY(100%)}}
+.rs-nav{position:absolute;z-index:3;left:var(--x0);right:max(24px,calc(50% - 600px));bottom:32px;display:flex;align-items:center;gap:12px}
+.rs-nav button{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid rgba(255,255,255,.6);border-radius:50%;background:none;color:var(--ivory);cursor:pointer;transition:background-color .2s,color .2s}
+.rs-nav button:hover{background:var(--ivory);color:var(--ink-2)}
+.rs-bar{flex:1;height:2px;margin:0 12px;background:rgba(255,255,255,.35)}
+.rs-bar i{display:block;height:100%;background:var(--ivory);transition:width .9s cubic-bezier(.6,.05,.2,1)}
+.rs-num{min-width:44px;font:400 36px/44px var(--display);text-align:right}
+@media (max-width:1099px){.rooms{--x0:50%}.rs-text{width:42%}}
+@media (max-width:767px){.rooms{--cw:118px;--ch:166px;--gap:12px;--x0:16px;--yb:88px;height:780px}.rs-top{top:20px;padding:0 16px}.rs-top h2{font-size:40px}.rooms-all{flex:none}.rs-text{left:16px;bottom:calc(var(--yb) + var(--ch) + 24px)}.rs-text{width:auto;right:16px}.rs-text h3{font-size:40px}.rs button{padding:10px}.rs button span{display:none}.rs button b{font-size:13px;line-height:17px}.rs-nav{right:16px;bottom:20px}
+  .rs::before{background:linear-gradient(0deg,rgba(10,31,36,.82),rgba(10,31,36,.62) 60%,rgba(10,31,36,.62))}}
+@media (prefers-reduced-motion:reduce){.rs,.rs::before,.rs button,.rs-bar i,.rs-view,.rs-nav button{transition:none}.rooms .rs-text *{animation:none !important}}
+/* luxe touches on the slider */
+.rs-top h2,.rs-text h3{font-weight:400;letter-spacing:.01em}
+.rs-kick{color:var(--gold)}.rs-kick::before{background:var(--gold)}
+.rs-view{color:var(--ink-2);font:700 12px/16px var(--sans);letter-spacing:.22em}
+.rs-price b{color:var(--gold)}
+.rs-nav button{border-color:rgba(200,164,100,.6);color:var(--gold)}
+.rs-bar i{background:var(--gold)}
+.rooms-all{font:700 11px/20px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+
+/* Guest testimonials: centred title and rating line; a side column (quote mark, label, arrows + progress line) beside speech-bubble cards that run off the right edge */
+.reviews{padding:96px 24px;background:var(--ivory);overflow-x:clip}
+.rv-panel{max-width:1200px;margin:0 auto}
+.rv-head{display:flex;flex-direction:column;align-items:center;gap:20px;margin-bottom:56px;text-align:center}
+.rv-tag{display:flex;align-items:center;gap:22px;margin:0;font:700 15px/20px var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--gold-ink)}
+.rv-tag::before,.rv-tag::after{content:"";width:64px;height:1px;background:var(--gold)}
+.rv-head h2{margin:0;font:400 40px/48px var(--display);color:var(--ink)}
+/* Ratings band: four ruled columns, each site's own logo tile, Playfair score */
+.rv-rates{display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:0;list-style:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rv-rates li + li{border-left:1px solid var(--line)}
+.rv-rates a{display:flex;align-items:center;justify-content:center;gap:18px;height:100%;padding:28px 16px;color:inherit;transition:background-color .3s ease}
+.rv-rates a:hover{background:var(--paper)}
+.rv-rates img{flex:none;width:48px;height:48px;border-radius:4px;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.rv-rates a:hover img{transform:translateY(-2px)}
+.rv-rate{display:block;font:400 14px/1 var(--sans);color:var(--muted)}
+.rv-rate b{margin-right:2px;font:400 34px/1 var(--display);color:var(--ink)}
+.rv-src{display:block;margin-top:8px;font:400 13px/18px var(--sans);color:var(--muted)}
+.rv-src span{display:block;font:700 11px/16px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
+.rv-asof{margin:16px 0 64px;text-align:center;font:400 12px/18px var(--sans);color:var(--muted)}
+.rv-frame{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center}
+.rv-q{display:block;height:64px;margin-bottom:28px;font:400 140px/1 var(--display);color:var(--gold)}
+
+.rv-nav{display:flex;align-items:center;gap:8px}
+.rv-arrow{display:grid;place-items:center;width:44px;height:44px;margin:0 -10px;padding:0;background:none;border:0;color:var(--ink-2);cursor:pointer;transition:color .2s,transform .2s}
+.rv-prev:hover{transform:translateX(-3px)}.rv-next:hover{transform:translateX(3px)}
+.rv-arrow:hover{color:var(--gold-ink)}
+.rv-bar{position:relative;flex:none;width:72px;height:2px;margin:0 10px;background:var(--line)}
+.rv-bar i{position:absolute;top:0;bottom:0;left:0;background:var(--ink);transition:left .3s ease,width .3s ease}
+.rv-track{display:grid;grid-auto-flow:column;grid-auto-columns:340px;gap:24px;margin:0 calc(-1 * max(24px,(100vw - 1200px) / 2)) 0 0;padding:12px 24px 8px 4px;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:4px;scroll-behavior:smooth;scrollbar-width:none}
+.rv-track::-webkit-scrollbar{display:none}
+.rv-track.gliding{scroll-snap-type:none;scroll-behavior:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 56px);mask-image:linear-gradient(90deg,transparent,#000 56px)}   /* the glide sets the position every frame */
+.rv{scroll-snap-align:start;display:flex;flex-direction:column}
+.rv-bub{position:relative;flex:1;display:flex;flex-direction:column;padding:28px 28px 24px;background:var(--paper);border-radius:4px 4px 4px 0;filter:drop-shadow(0 6px 16px rgba(10,31,36,.07));transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.rv-bub::after{content:"";position:absolute;left:0;bottom:-15px;width:20px;height:16px;background:var(--paper);clip-path:polygon(0 0,100% 0,0 100%)}
+.rv:hover .rv-bub{transform:translateY(-2px)}
+.rv blockquote{margin:0;font:400 16px/26px var(--sans);color:var(--ink)}
+.rv-fig{margin:0;padding-top:20px;margin-top:auto;font:400 13px/20px var(--sans);color:var(--gold-ink)}
+.rv-fig b{font-weight:700;letter-spacing:.06em}
+.rv-who{display:flex;align-items:center;gap:12px;margin:28px 0 8px 14px}
+.rv-who img{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover}
+.rv h3{margin:0;font:400 17px/24px var(--display);color:var(--ink)}
+.rv-name{display:block;font:400 12px/18px var(--sans);color:var(--muted)}
+@media (max-width:1099px){.rv-frame{grid-template-columns:140px minmax(0,1fr);gap:24px}.rv-rates{grid-template-columns:repeat(2,1fr)}.rv-rates li:nth-child(3){border-left:0}.rv-rates li:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:767px){.reviews{padding:64px 16px}.rv-head{margin-bottom:40px}.rv-head h2{font-size:30px;line-height:38px}.rv-tag::before,.rv-tag::after{width:28px}.rv-rates a{flex-direction:column;gap:10px;padding:20px 8px;text-align:center}.rv-rate b{font-size:28px}.rv-asof{margin-bottom:40px}.rv-frame{grid-template-columns:1fr;gap:20px}.rv-side{display:flex;justify-content:center}.rv-q{display:none}.rv-track{grid-auto-columns:82vw;margin-right:-16px;padding-right:16px}}
+@media (prefers-reduced-motion:reduce){.rv-track{scroll-behavior:auto}.rv-bub,.rv-arrow,.rv-bar i{transition:none}}
+
+/* luxe touches on the testimonials */
+.rv-tag{font:700 11px/16px var(--sans);letter-spacing:.32em}
+.rv-head h2{max-width:18em;font:400 clamp(34px,3.6vw,52px)/1.1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.rv-q{height:88px;font:400 170px/1 var(--script);color:var(--gold)}
+.rv-rate b{font-size:38px}
+.rv h3{font:400 18px/24px var(--display);text-transform:uppercase;letter-spacing:.06em}
+
+/* Dining: one pinned scene. The photo opens out of an arch, "Dine your way" writes itself, then the two
+   restaurants rise from either side and each takes half the screen; "View menu" opens the menu book over the other half. */
+.dining{position:relative;background:var(--ink-2);color:var(--ivory)}
+.dn-stage{position:relative;height:100svh;min-height:640px;overflow:hidden}
+.dn-ph{position:absolute;inset:0;margin:0;overflow:hidden}
+.dn-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.dn-ph::after{content:"";position:absolute;inset:0}
+/* opening: on paper an arch rises, then opens out to the full dimmed photo */
+.dn-open{--tx:1;--arch0:inset(100% 50% 0% 50% round 999vw 999vw 0vw 0vw);--arch1:inset(13% 28% 0% 28% round 999vw 999vw 0vw 0vw);position:absolute;inset:0;padding:clamp(28px,4vw,48px) var(--side);background:var(--paper)}
+.dn-open .dn-ph img{filter:brightness(.72) saturate(.9)}
+.dn-open .dn-ph::after{background:radial-gradient(ellipse at 50% 55%,rgba(10,31,36,.6),rgba(10,31,36,.3) 75%),linear-gradient(180deg,rgba(10,31,36,.5),transparent 25%)}
+.dn-top{position:relative;z-index:1;display:flex;justify-content:space-between;gap:24px;filter:opacity(var(--tx))}   /* --tx: the scroll-in fade */
+.dn-top .sec-tag{color:var(--gold)}
+.dn-top p:last-child{margin:0;font:700 11px/16px var(--sans);letter-spacing:.32em;text-transform:uppercase;color:rgba(243,237,226,.8)}
+/* the heading, written with a pen stroke (one path per letter, Pinyon Script) */
+.dn-head{position:absolute;inset:0;z-index:1;display:grid;place-items:center;margin:0;pointer-events:none}
+.dn-write{width:min(62vw,760px);height:auto;overflow:visible;color:var(--ivory)}
+.dn-write path{fill:currentColor;stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:0}
+.dn-write .g{color:var(--gold)}
+.dn-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* the two restaurants, one half each; --t --r --b --l: the small card each photo starts as */
+.dn-half{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;isolation:isolate;pointer-events:none}
+.dn-half a,.dn-half button{pointer-events:auto}
+.dn-l{left:0;--t:54%;--r:34%;--b:10%;--l:9%}
+.dn-rt{right:0;--t:54%;--r:9%;--b:10%;--l:34%}
+.dn-half .dn-ph{z-index:-1}
+.dn-half .dn-ph img{filter:brightness(.62) saturate(.85) sepia(.12)}
+.dn-half .dn-ph::after{background:linear-gradient(0deg,rgba(10,31,36,.88),rgba(10,31,36,.2) 55%,rgba(10,31,36,.1))}
+.dn-cap{position:absolute;left:calc(var(--l) + 16px);bottom:calc(var(--b) + 12px);margin:0;font:400 18px/1 var(--display);color:var(--ivory);opacity:0;pointer-events:none}
+.dn-cap::before{content:"";display:inline-block;width:18px;height:1px;margin-right:10px;vertical-align:middle;background:var(--gold)}
+.dn-tx{position:absolute;left:clamp(28px,4vw,64px);right:clamp(28px,4vw,64px);bottom:clamp(48px,10vh,96px);display:flex;flex-direction:column;align-items:flex-start}
+.dn-rt .dn-tx{align-items:flex-end;text-align:right}
+.dn-tx .sec-tag{color:var(--gold)}
+.dn-tx h3{margin:14px 0 10px;font:400 clamp(36px,3.8vw,60px)/1.04 var(--display);letter-spacing:-.01em}
+.dn-desc{max-width:26em;margin:0 0 14px;font:400 16px/26px var(--sans);color:rgba(243,237,226,.85)}
+.dn-when{margin:0 0 22px;font:700 11px/18px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.dn-line{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 22px;border:1px solid rgba(243,237,226,.6);border-radius:999px;background:none;color:inherit;font:700 11px/16px var(--sans);letter-spacing:.22em;text-transform:uppercase;cursor:pointer;transition:background-color .2s,color .2s}
+.dn-line:hover{background:var(--ivory);color:var(--ink-2)}
+.dn-gold{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:999px;background:var(--gold);color:var(--ink-2);font:700 12px/16px var(--sans);letter-spacing:.2em;text-transform:uppercase;transition:background-color .2s}
+.dn-gold:hover{background:var(--gold-hover)}
+/* the menu: slides over the other half from the screen edge */
+.dn-menu{position:absolute;top:0;bottom:0;left:50%;right:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px var(--side);background:var(--ink);color:var(--ivory);visibility:hidden}
+.dn-menu[data-side="left"]{left:0;right:50%}
+.dn-menu.open{visibility:visible}
+.dn-menu .sec-tag{justify-content:center;color:var(--gold)}
+.mb-name{margin:10px 0 0;font:400 clamp(28px,2.6vw,40px)/1.1 var(--display);text-align:center}
+.mb-close{position:absolute;top:20px;right:20px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid rgba(200,164,100,.6);border-radius:50%;background:none;color:var(--gold);cursor:pointer;transition:background-color .2s,color .2s}
+.mb-close:hover{background:var(--gold);color:var(--ink-2)}
+.mb-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 28px;margin-top:20px}
+@media (max-width:1023px){.dn-top p:last-child{display:none}}
+@media (max-width:767px){
+  .dn-open{--arch0:inset(100% 6% 52% 6% round 999vw 999vw 0vw 0vw);--arch1:inset(9% 6% 52% 6% round 999vw 999vw 0vw 0vw)}
+  .dn-write{width:86vw}
+  .dn-half{left:0;right:0;width:auto;height:50%}.dn-l{top:0;bottom:auto;--t:42%;--r:40%;--b:10%;--l:6%}.dn-rt{top:auto;bottom:0;--t:30%;--r:6%;--b:22%;--l:40%}
+  .dn-tx{left:var(--side);right:var(--side);bottom:24px}.dn-rt .dn-tx{bottom:72px}
+  .dn-tx h3{margin:8px 0 6px;font-size:32px}.dn-when{margin-bottom:12px}.dn-desc{margin-bottom:8px;font-size:14px;line-height:22px}
+  .dn-menu,.dn-menu[data-side="left"]{left:0;right:0;padding:64px var(--side) 72px}   /* top: room for the close button */
+}
+/* Menu book: ivory paper pages in a gilt frame; each leaf turns over the spine (rotateY) */
+.mb-stage{--pw:min(400px,calc((50vw - 40px)/2),calc((100svh - 260px)/1.42));--ph:calc(var(--pw)*1.42);margin:20px 0 0;perspective:2600px}
+.mb-book{position:relative;width:calc(var(--pw)*2);height:var(--ph);transition:transform .9s cubic-bezier(.645,.045,.355,1);outline:none}
+.mb-book[data-at="start"]{transform:translateX(-25%)}
+.mb-book[data-at="end"]{transform:translateX(25%)}
+.mb-book::after{content:"";position:absolute;left:4%;right:4%;bottom:-28px;height:28px;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent);pointer-events:none}
+.mb-leaf{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.645,.045,.355,1);cursor:pointer}
+.mb-leaf.flipped{transform:rotateY(-180deg)}
+.mb-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;container-type:inline-size;overflow:hidden}
+.mb-face.back{transform:rotateY(180deg)}
+.mb-turning .mb-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(40,28,10,.28),rgba(40,28,10,0) 70%);animation:mb-shade .9s ease both}
+.mb-turning .mb-face.back::after{background:linear-gradient(270deg,rgba(40,28,10,.28),rgba(40,28,10,0) 70%)}
+@keyframes mb-shade{0%,100%{opacity:0}50%{opacity:1}}
+/* paper */
+.pg{position:absolute;inset:0;display:flex;flex-direction:column;padding:11cqw 10cqw 12cqw;font-size:3.5cqw;color:var(--ink);
+  background:radial-gradient(120% 90% at 50% 35%,#FCF9F2 0%,#F4EDDF 70%,#EADFCB 100%);
+}
+.pg::before{content:"";position:absolute;inset:4cqw;border:1px solid rgba(179,143,80,.6);outline:1px solid rgba(179,143,80,.35);outline-offset:-1.3cqw;pointer-events:none}
+.mb-face.front .pg{background-image:linear-gradient(90deg,rgba(60,40,10,.14),rgba(60,40,10,0) 9%),radial-gradient(120% 90% at 50% 35%,#FCF9F2 0%,#F4EDDF 70%,#EADFCB 100%)}
+.mb-face.back .pg{background-image:linear-gradient(270deg,rgba(60,40,10,.14),rgba(60,40,10,0) 9%),radial-gradient(120% 90% at 50% 35%,#FCF9F2 0%,#F4EDDF 70%,#EADFCB 100%)}
+.pg h4{display:flex;align-items:center;gap:3cqw;margin:0 0 1.1em;font:400 1.3em/1.2 var(--display);letter-spacing:.2em;text-transform:uppercase;text-align:center;justify-content:center;color:var(--ink)}
+.pg h4::before,.pg h4::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(179,143,80,.8))}
+.pg h4::after{background:linear-gradient(270deg,transparent,rgba(179,143,80,.8))}
+.pg h4:not(:first-child){margin-top:1.4em}
+.pg ul{margin:0;padding:0;list-style:none}
+.pg li{display:flex;align-items:baseline;gap:1.5cqw;padding:.32em 0}
+.pg li .n{font:400 1.08em/1.25 var(--display)}
+.pg li i{flex:1;min-width:3cqw;border-bottom:1px dotted rgba(128,96,44,.5);transform:translateY(-.25em)}
+.pg li b{flex:none;font:400 .92em/1 var(--sans);color:var(--gold-ink);font-variant-numeric:tabular-nums}
+.pg .sz{display:flex;justify-content:flex-end;gap:1.5cqw;margin:-.5em 0 .3em;font:700 .62em/1 var(--sans);letter-spacing:.2em;color:var(--gold-ink)}
+.pg .sz span,.pg li b.p{flex:none;width:10.5cqw;text-align:right}
+.pg.sizes li i{display:none}.pg.sizes li .n{flex:1}
+.pg .pn{margin-top:auto;padding-top:1em;text-align:center;font:700 .6em/1 var(--sans);letter-spacing:.3em;color:rgba(128,96,44,.8)}
+.pg .intro{margin:auto 0;text-align:center}
+.pg .intro p{margin:0 0 1em;font:400 1em/1.6 var(--sans);color:var(--muted)}
+.pg .intro .k{font:700 .62em/1.4 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:var(--gold-ink)}
+.pg .intro h5{margin:.4em 0 .8em;font:400 2.4em/1 var(--script);color:var(--gold-hover)}
+/* covers: deep teal "leather" with gold foil */
+.pg.cv{align-items:center;justify-content:center;text-align:center;color:var(--gold);
+  background:radial-gradient(130% 100% at 50% 30%,#164049 0%,#0E2A30 55%,#081a1e 100%)!important;
+  box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+.pg.cv::before{border-color:rgba(200,164,100,.75);outline-color:rgba(200,164,100,.45)}
+.pg.cv img{width:30cqw;height:auto;margin-bottom:6cqw}
+.pg.cv .k{font:700 .62em/1.4 var(--sans);letter-spacing:.34em;text-transform:uppercase;color:rgba(227,200,142,.85)}
+.pg.cv h3{margin:.25em 0 .2em;font:400 3.6em/1 var(--display);letter-spacing:.06em;text-transform:uppercase;
+  background:linear-gradient(180deg,#F1DDA8 0%,#C8A464 45%,#9C7A3C 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pg.cv .s{font:400 2em/1 var(--script);color:var(--gold)}
+.pg.cv .h{margin-top:2.2em;font:400 .85em/1.4 var(--sans);letter-spacing:.12em;color:rgba(243,237,226,.75)}
+.pg.cv .note{max-width:80%;padding:0;background:none;text-align:center;font:400 .78em/1.6 var(--sans);color:rgba(243,237,226,.7)}
+.mb-bar{display:flex;align-items:center;gap:18px;margin-top:28px}
+.mb-bar button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid rgba(200,164,100,.6);border-radius:50%;background:none;color:var(--gold);cursor:pointer;transition:background-color .2s,color .2s,opacity .2s}
+.mb-bar button:hover:not(:disabled){background:var(--gold);color:var(--ink-2)}
+.mb-bar button:disabled{opacity:.3;cursor:default}
+.mb-count{min-width:9em;text-align:center;font:700 11px/16px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:rgba(243,237,226,.8)}
+.mb-pdf{font:700 11px/20px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.mb-pdf:hover{text-decoration:underline;text-underline-offset:5px}
+@media (max-width:767px){
+  .mb-stage{--pw:min(360px,calc(100vw - 2*var(--side)),calc((100svh - 410px)/1.42))}
+  .mb-book{width:var(--pw)}.mb-book[data-at]{transform:none}
+  .mb-leaf{left:0;width:100%}
+  .mb-leaf.flipped{transition:transform .9s cubic-bezier(.645,.045,.355,1),visibility 0s .9s;visibility:hidden}
+}
+@media (prefers-reduced-motion:reduce){.mb-book,.mb-leaf{transition:none}.mb-turning .mb-face::after{animation:none}}
+
+/* Explore: a quiet paper page after the dark Dining. A centred heading under a small dotted ornament, a line-drawn route map with
+   a line of text either side, then the places as full-height photo panels that widen on hover and open across the row. */
+.explore{padding-bottom:clamp(96px,12vw,152px);background:var(--paper);color:var(--ink)}
+.xo{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--gold-ink)}
+.xo i{width:46px;height:2px;background:radial-gradient(circle,currentColor 1px,transparent 1.3px) 0 50%/7px 2px repeat-x}
+.xo b{width:7px;height:7px;border:1px solid currentColor;transform:rotate(45deg)}
+.x-rise{overflow:hidden;padding-bottom:.1em}.x-rise>span{display:inline-block}
+.xh{max-width:1328px;margin:0 auto;padding:clamp(96px,12vw,152px) var(--side) 0;text-align:center}
+.xh-tag{margin:18px 0 0;font:700 14px/20px var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--gold-ink)}
+.xh h2{margin:14px 0 0;font:400 clamp(40px,4.6vw,72px)/1.04 var(--display);letter-spacing:-.01em}
+.xr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,620px) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;max-width:1328px;margin:clamp(40px,5vw,64px) auto 0;padding:0 var(--side)}
+.xr p{max-width:19em;margin:0;font:400 16px/27px var(--sans);color:var(--muted)}
+.xr-l{justify-self:end}
+.xr .xr-go{max-width:none;margin-top:20px;font:700 11px/24px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
+.xr svg{display:block;width:100%;height:auto}
+.xr-route{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:.1 8}
+.xr-draw{fill:none;stroke:#fff;stroke-width:14;stroke-dasharray:1}
+.xr-stop circle{fill:var(--paper);stroke:var(--ink);stroke-width:1.4}
+.xr-stop text{font:400 17px var(--display);fill:var(--ink)}
+.xr-stop text+text{font:700 10.5px var(--sans);letter-spacing:.18em;text-transform:uppercase;fill:var(--gold-ink)}
+.xr-home circle:first-child{fill:var(--gold);fill-opacity:.22;stroke:none}.xr-home circle+circle{fill:var(--gold-hover);stroke:none}
+.xr-home text:first-of-type{font-size:18px}
+/* Clickable stops: filled green with a ring that pulses outwards; the hotel stays gold */
+.xr{--green:#2F7A56;position:relative}
+.xr-stop[data-k]{cursor:pointer;outline:none}
+.xr-stop[data-k] circle{fill:var(--green);stroke:none}
+.xr-stop[data-k] .xr-ring{fill:var(--green);transform-box:fill-box;transform-origin:center;animation:xr-pulse 2.2s cubic-bezier(.2,.7,.2,1) infinite;pointer-events:none}
+.xr-stop[data-k]:nth-of-type(2n) .xr-ring{animation-delay:-1.1s}
+.xr-stop[data-k]:is(:hover,:focus-visible) text:first-of-type,.xr-stop.on text:first-of-type{fill:var(--green)}
+.xr-stop[data-k]:focus-visible circle:not(.xr-ring){stroke:var(--ink);stroke-width:2}
+.xr-stop text{transition:opacity .4s}.xr svg.zoom .xr-stop:not(.on) text{opacity:0}   /* while zoomed only the chosen place keeps its label, so no label is sliced by the frame */
+@keyframes xr-pulse{from{scale:1;opacity:.5}to{scale:3.2;opacity:0}}
+.xr-card{position:absolute;top:50%;left:58%;width:min(440px,38%);translate:0 -50%;text-align:left}
+.xr-x{position:absolute;top:-40px;right:0;display:inline-flex;white-space:nowrap;align-items:center;gap:8px;min-height:30px;padding:0;border:0;background:none;color:var(--ink);font:700 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;text-decoration:underline;text-underline-offset:5px;cursor:pointer;transition:color .2s}   /* just above the photo's top-right corner */
+.xr .xr-x svg{flex:none;width:14px;height:14px;transition:translate .2s}
+.xr-x:hover{color:var(--gold-ink)}.xr-x:hover svg{translate:-3px 0}
+.xr-hint{grid-column:1/-1;justify-self:center;display:flex;align-items:center;gap:10px}
+.xr .xr-hint{max-width:none;font:700 10.5px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+.xr-hint i{width:9px;height:9px;border-radius:50%;background:var(--green);animation:xr-ping 2.2s ease-out infinite}
+@keyframes xr-ping{from{box-shadow:0 0 0 0 rgba(47,122,86,.5)}to{box-shadow:0 0 0 10px rgba(47,122,86,0)}}
+.xr-card figure{margin:0 0 22px;aspect-ratio:16/10;overflow:hidden}
+.xr-card img{width:100%;height:100%;object-fit:cover}
+.xr-card .xa-k{color:var(--gold-ink)}.xr-card .xa-k::before{margin-left:0}
+.xr-card h3{margin:10px 0 12px;font:400 clamp(30px,2.6vw,40px)/1.1 var(--display)}
+.xr .xr-card p.xr-d{max-width:none;margin:0 0 14px}
+.xr-card ul{margin:0 0 24px;padding:0;list-style:none}
+.xr-card li{border-top:1px solid var(--line);font:400 15px/22px var(--sans)}
+.xr-card li a,.xr-card li span{display:flex;justify-content:space-between;gap:16px;padding:11px 0;color:var(--ink)}
+.xr-card li a::after{content:"\2197";color:var(--gold-ink);transition:translate .2s}
+.xr-card li a:hover{color:var(--green)}.xr-card li a:hover::after{translate:2px -2px}
+.xr-card-go{display:flex;flex-wrap:wrap;align-items:center;gap:24px}
+.xr-card-go a{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:var(--gold);color:var(--ink-2);font:700 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;transition:background-color .2s,transform .2s}
+.xr-card-go a:hover{background:var(--gold-hover)}.xr-card-go a:active{transform:scale(.97)}
+.xr-card-go button{min-height:48px;padding:0;border:0;background:none;color:var(--ink);font:700 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+.xr-card-go button:hover{color:var(--gold-ink)}
+.xa-k{margin:0;font:700 10px/16px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:rgba(243,237,226,.8)}
+.xa-k::before{content:"";display:block;width:28px;height:1px;margin:0 auto 14px;background:var(--gold)}
+/* FAQ & Location on a light paper ground (the footer below is dark): a reception banner with the title,
+   then the FAQ list and "getting here" with its map side by side */
+.loc{background:var(--paper);color:var(--ink)}
+.loc-ban{position:relative;display:grid;place-items:center;height:clamp(260px,34vh,360px);margin:0;padding:0 var(--side);overflow:hidden}
+.loc-ban img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 52%}   /* the team's heads in view, the title centred between them */
+.loc-ban::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 45% 70% at 50% 50%,rgba(10,31,36,.6),rgba(10,31,36,.3))}
+.loc-ban-t{position:relative;z-index:1;text-align:center}
+.loc-ban-k{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 14px;font:700 11px/1 var(--sans);letter-spacing:.42em;text-transform:uppercase;color:var(--gold)}
+.loc-ban-k::before,.loc-ban-k::after{content:"";width:48px;height:1px;background:var(--gold)}
+.loc-ban h2{margin:0;font:400 clamp(28px,3.4vw,50px)/1.1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--ivory)}
+@media (max-width:767px){.loc-ban img{object-position:50% 72%}.loc-ban-k::before,.loc-ban-k::after{width:24px}}
+.loc-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(48px,7vw,112px);align-items:start;max-width:1180px;margin:0 auto;padding:clamp(88px,10vw,144px) var(--side);interpolate-size:allow-keywords}
+.loc-k{margin:0;font:700 12px/18px var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--gold-ink)}
+.loc-pair h3{margin:16px 0 28px;font:400 clamp(36px,4vw,56px)/1.05 var(--display)}
+.faq details{border-bottom:1px solid var(--line)}.faq details:first-of-type{border-top:1px solid var(--line)}
+.faq summary{display:flex;align-items:center;gap:16px;min-height:56px;padding:14px 0;font:400 19px/1.35 var(--display);list-style:none;cursor:pointer;transition:color .2s}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"";flex:none;width:13px;height:13px;background:linear-gradient(var(--gold-ink),var(--gold-ink)) center/13px 1.5px no-repeat,linear-gradient(var(--gold-ink),var(--gold-ink)) center/1.5px 13px no-repeat;transition:background-size .3s cubic-bezier(.2,.7,.2,1)}
+.faq details[open] summary::before{background-size:13px 1.5px,1.5px 0}   /* + becomes - */
+.faq summary:hover{color:var(--gold-ink)}
+.faq summary:focus-visible,.loc-copy:focus-visible{outline:2px solid var(--gold-ink);outline-offset:4px}
+.faq details p{margin:0;padding:0 24px 20px 29px;font:400 15px/25px var(--sans);color:var(--muted)}
+.faq details::details-content{block-size:0;overflow:hidden;transition:block-size .4s cubic-bezier(.2,.7,.2,1),content-visibility .4s allow-discrete}   /* smooth open where supported; plain toggle elsewhere */
+.faq details[open]::details-content{block-size:auto}
+.loc-txt{margin:0;font:400 16px/27px var(--sans);color:var(--muted)}
+.loc-addr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:12px 0 0;font:700 16px/27px var(--sans)}
+.loc-copy{min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:700 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+.loc-copy:hover{color:var(--gold-ink)}
+.loc-map{aspect-ratio:16/10;margin:20px 0 0;overflow:hidden;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);background:var(--ivory)}
+.loc-map iframe{display:block;width:100%;height:100%;border:0;filter:grayscale(.35) sepia(.12)}
+.loc-go{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 0}
+.loc-go a{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;font:700 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;transition:background-color .2s,color .2s,transform .2s}
+.loc-dir{background:var(--gold);color:var(--ink-2)}.loc-dir:hover{background:var(--gold-hover)}
+.loc-waze{box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink)}.loc-waze:hover{background:var(--ink);color:var(--ivory)}
+.loc-go a:active{transform:scale(.97)}
+.loc-call{display:flex;align-items:center;gap:18px;margin:32px 0 0}
+.loc-call i{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--ink)}
+.loc-call svg{width:24px;height:24px}
+.loc-call b{display:block;font:400 20px/1.3 var(--display)}
+.loc-call a{font:400 15px/24px var(--sans);color:var(--muted)}.loc-call a:hover{color:var(--gold-ink)}
+@media (max-width:899px){.loc-pair{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.faq details::details-content,.faq summary::before{transition:none}}
+.ft-credit{margin:8px 0 0;font-size:11px;line-height:18px;color:rgba(243,237,226,.45)}
+.ft-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+@media (max-width:1023px){
+  .xr{grid-template-columns:1fr;justify-items:center;text-align:center}.xr-l{justify-self:center}.xr svg{max-width:560px}
+  .xr-card{position:relative;top:auto;left:auto;margin-top:24px;width:100%;max-width:560px;translate:none}   /* stacked under the map instead of beside it */
+}
+@media (max-width:767px){
+  .xr-stop text{font-size:22px}.xr-stop text+text{font-size:15px;letter-spacing:.12em}.xr-home text:first-of-type{font-size:24px}
+  .xr-g text{text-anchor:end;transform:translate(184px,-8px)}
+  .xr-stop text+text{transform:translateY(4px)}.xr-g text+text{transform:translate(184px,-4px)}   /* a little air between each name and its distance at phone sizes */   /* Gaharu Tea Valley would run off the right edge at phone sizes */
+}
+@media (prefers-reduced-motion:reduce){.xr-ring{display:none}.xr-hint i{animation:none}}
+
+/* phones: quick actions along the bottom */
+.sticky{display:none}
+@media (max-width:767px){
+  .sticky{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--ink-2);border-top:1px solid rgba(200,164,100,.35)}
+  .sticky a{display:flex;align-items:center;justify-content:center;min-height:56px;color:var(--ivory);font:700 11px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase}
+  .sticky a:first-child{background:var(--gold);color:var(--ink-2)}
+  .sticky a+a{border-left:1px solid rgba(200,164,100,.25)}
+  body{padding-bottom:56px}
+}
+
+@media (max-width:767px){
+  .hero{--ax:16vw;--ay:30vh;--ar:34vw}
+  .side,.top nav a:not(.cta){display:none}
+  .name{font-size:23vw;transform:translateY(-70%)}.name .scr{bottom:-1.05em;margin-left:.5em}
+  .scrim{background:radial-gradient(ellipse 90% 36% at 50% 46%,rgba(6,16,19,.5) 0%,rgba(6,16,19,.38) 35%,rgba(6,16,19,.16) 66%,rgba(6,16,19,0) 100%)}
+  .top nav{gap:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important}
+}
+</style>
+<style is:inline>/* Lenis base styles (inlined: the artifact viewer blocks outside stylesheets) */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto !important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:hidden}</style>
+</Fragment>
+
+<header class="hero" aria-label="Grand Kampar Hotel">
+  <div class="bgword" aria-hidden="true">Kampar</div>
+  <div class="intro-name" aria-hidden="true"><b>Grand Kampar</b><i>Hotel</i></div>
+  <span class="side side-l" aria-hidden="true">Kampar</span>
+  <span class="side side-r" aria-hidden="true">Perak</span>
+
+  <div class="arch"><img class="night" src="slides/01-night.webp" alt="" aria-hidden="true" width="1534" height="1025"><img src="slides/01.jpg" alt="The rooftop pool and dome pavilion at Grand Kampar Hotel" width="1534" height="1025" fetchpriority="high"><video src="video/welcome.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video></div>
+
+  <div class="wipe" aria-hidden="true"><i class="w-gold"></i><i class="w-ink"></i></div>
+
+  <i class="scrim" aria-hidden="true"></i>
+  <h1 class="name"><span class="ln">Grand</span><span class="ln">Kampar</span><span class="scr" aria-hidden="true">Hotel</span></h1>
+
+  <div class="bar">
+    <button class="select-dates" type="button" aria-controls="booking-form" aria-haspopup="dialog">Check availability</button>
+    <!-- shortcut: IDB deep-link field names are MISSING, so the form only opens the IDB booking page; map the fields once the client confirms them -->
+    <form id="booking-form" data-lenis-prevent action="https://system.idb.com.my/rev/booking/gkh" method="get" aria-label="Check availability" target="_blank" novalidate>
+          <button class="close-dates" type="button" aria-label="Close date selection">Close</button>
+          <div class="bk bk-rooms"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 17V5M2 13h18v4M20 13v-2.5a2.5 2.5 0 0 0-2.5-2.5H9v5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="5.5" cy="10" r="1.8" fill="currentColor"/></svg>
+            <label class="sr" for="bk-rooms">Number of rooms</label><input id="bk-rooms" name="rooms" value="" placeholder="No. of rooms" readonly>
+            <div class="updown"><button type="button" class="r-up" aria-label="More rooms"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 8l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><button type="button" class="r-down" aria-label="Fewer rooms"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div></div>
+          <div class="bk bk-guests"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="8" cy="7" r="3.2" fill="currentColor"/><path d="M2 19c0-3.6 2.7-6 6-6s6 2.4 6 6z" fill="currentColor"/><circle cx="15.5" cy="8" r="2.4" fill="currentColor" opacity=".6"/><path d="M15 12.6c3 0 5 2 5 5h-4.2" fill="currentColor" opacity=".6"/></svg>
+            <button class="bk-btn guests-btn" type="button" aria-haspopup="dialog" aria-controls="guests-pop"><span class="guests-sum">2 Adults, 0 Children</span></button>
+            <div class="pop" id="guests-pop" role="group" aria-label="Guests">
+              <button class="pop-close" type="button" aria-label="Close">&times;</button>
+              <div class="step" data-min="1" data-max="12"><span class="step-lab" id="l-adults">Adults</span><div class="step-row"><button type="button" class="minus" aria-label="Fewer adults">&minus;</button><input name="adults" value="2" readonly aria-labelledby="l-adults"><button type="button" class="plus" aria-label="More adults">+</button></div></div>
+              <div class="step" data-min="0" data-max="8"><span class="step-lab" id="l-children">Children</span><div class="step-row"><button type="button" class="minus" aria-label="Fewer children">&minus;</button><input name="children" value="0" readonly aria-labelledby="l-children"><button type="button" class="plus" aria-label="More children">+</button></div></div>
+            </div></div>
+          <div class="bk bk-dates"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="5" width="16" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 9.5h16M7.5 3v4M14.5 3v4" stroke="currentColor" stroke-width="1.6"/><path d="M6 12h2M10 12h2M14 12h2M6 15.5h2M10 15.5h2" stroke="currentColor" stroke-width="1.6"/></svg>
+            <button class="bk-btn dates-btn" type="button" aria-haspopup="dialog" aria-controls="dates-pop"><span class="dates-sum">Check in / Check out</span><svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+            <input type="hidden" name="checkin"><input type="hidden" name="checkout">
+            <div class="pop" id="dates-pop" role="dialog" aria-label="Choose check-in and check-out dates">
+              <button class="cal-nav cal-prev" type="button" aria-label="Previous month">&lsaquo;</button>
+              <button class="cal-nav cal-next" type="button" aria-label="Next month">&rsaquo;</button>
+              <div class="cal-months"></div>
+              <p class="cal-hint" aria-live="polite"></p>
+            </div></div>
+          <div class="bk bk-promo"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="currentColor"/><path d="M7.5 14.5l7-7" stroke="#FFFFFF" stroke-width="1.6"/><circle cx="8" cy="8" r="1.3" fill="#FFFFFF"/><circle cx="14" cy="14" r="1.3" fill="#FFFFFF"/></svg>
+            <label class="sr" for="bk-promo">Promo code</label><input id="bk-promo" name="promo" placeholder="Promo code" autocomplete="off"></div>
+          <button class="btn-check" type="submit">Check Availability</button>
+        </form>
+  </div>
+
+  <div class="top">
+    <a href="index.html"><img src="crest.png" alt="Grand Kampar Hotel, Perak Malaysia" width="104" height="52"></a>
+    <nav aria-label="Main"><a href="rooms.html">Rooms</a><a href="#rv-title">Reviews</a><a class="cta" href="https://system.idb.com.my/rev/booking/gkh" rel="noopener">Book now</a><button class="sw" type="button" role="switch" aria-checked="false" aria-label="Night view"><i aria-hidden="true"></i><span>By day</span></button><button class="sw vid-sw" type="button" aria-pressed="false" aria-label="Pause the video"><i aria-hidden="true"></i><span>Pause</span></button></nav>
+  </div>
+
+  <div class="rvl" aria-hidden="true">
+    <div class="rvl-top"><span>Kampar</span><img src="crest.png" alt="" width="112" height="56"><span>Perak</span></div>
+    <i class="rvl-line"></i>
+    <svg class="rvl-cap" viewBox="-6 -83.9 328.6 92"><path pathLength="1" d="M16.7 2.1L16.7 2.1Q15.5 2.1 15.5 1.4L15.5 1.4Q15.5 1.0 15.9 0.7Q16.4 0.5 17.7 0.1L17.7 0.1Q19.3-0.1 20.9-1.1Q22.5-2.1 24.9-4.9Q27.3-7.7 31.3-13.4L31.3-13.4Q33.9-17.3 36.3-20.7Q38.7-24.1 41.3-27.6Q44.0-31.2 47.4-35.4L47.4-35.4Q52.0-41.1 57.1-46.5Q62.2-51.9 68.9-58.4L68.9-58.4Q70.2-59.6 72.2-61.6Q74.2-63.5 76.0-65.4Q77.9-67.2 78.7-68.0L78.7-68.0Q79.7-68.9 80.8-69.5Q81.8-70.1 82.4-70.1L82.4-70.1Q83.3-70.1 83.3-69.7L83.3-69.7Q83.3-69.3 82.8-69.1Q82.4-68.9 81.9-68.5L81.9-68.5Q81.4-68.2 80.6-67.7Q79.7-67.1 78.5-65.7L78.5-65.7Q77.0-64.3 75.6-62.6Q74.2-61.0 72.1-58.3Q70.1-55.7 66.7-51.1Q63.4-46.5 58.1-39.2L58.1-39.2Q51.9-30.5 46.3-24.0Q40.7-17.6 35.3-12.4Q29.8-7.1 23.9-2.1L23.9-2.1Q26.8-3.7 29.7-5.6Q32.7-7.5 36.5-10.6Q40.4-13.7 45.8-18.7Q51.3-23.7 59.2-31.4L59.2-31.4Q72.1-44.2 80.6-51.6Q89.0-59.1 93.7-62.7Q98.4-66.3 100.0-67.5L100.0-67.5Q102.8-69.4 103.8-70.0Q104.9-70.6 105.2-70.6L105.2-70.6Q105.9-70.6 105.9-69.9L105.9-69.9Q105.9-69.6 105.4-69.2Q104.9-68.9 103.1-68.0L103.1-68.0Q101.2-67.1 98.9-64.9Q96.6-62.6 94.9-60.0L94.9-60.0Q91.9-55.3 88.2-48.8Q84.4-42.2 80.3-35.5Q76.3-28.8 72.3-23.4L72.3-23.4Q70.9-21.5 67.8-17.6Q64.8-13.7 61.4-9.3L61.4-9.3Q65.6-13.7 68.8-16.9Q71.9-20.2 74.8-23.1Q77.7-26.1 81.0-29.3Q84.3-32.5 88.7-36.6Q93.1-40.8 99.2-46.6L99.2-46.6Q110.5-57.3 119.5-63.1Q128.6-68.8 136.0-68.8L136.0-68.8Q140.9-68.8 143.8-67.1Q146.6-65.4 146.6-62.1L146.6-62.1Q146.6-57.8 142.9-55.2Q139.3-52.5 134.3-52.5L134.3-52.5Q132.5-52.5 130.4-53.2Q128.4-53.8 127.0-54.8Q125.6-55.8 125.6-56.9L125.6-56.9Q125.6-58.5 126.9-58.5L126.9-58.5Q127.5-58.5 127.8-58.2Q128.0-57.9 128.2-56.8L128.2-56.8Q128.4-55.7 129.5-54.9Q130.7-54.2 132.0-53.9Q133.3-53.5 134.2-53.5L134.2-53.5Q136.2-53.5 138.5-54.5Q140.7-55.4 142.4-57.3Q144.0-59.2 144.0-62.0L144.0-62.0Q144.0-65.1 141.3-66.2Q138.7-67.3 135.4-67.3L135.4-67.3Q132.4-67.3 128.8-66.1Q125.1-64.9 120.5-62.0Q115.8-59.1 109.5-54.0Q103.3-48.8 95.1-40.9L95.1-40.9Q91.7-37.6 88.3-34.4Q85.0-31.2 81.2-27.5Q77.4-23.8 72.9-19.1Q68.3-14.5 62.4-8.3L62.4-8.3Q57.1-2.8 52.9-0.3Q48.7 2.1 47.5 2.1L47.5 2.1Q46.5 2.1 46.5 1.3L46.5 1.3Q46.5 0.7 47.9 0.2L47.9 0.2Q49.8-0.3 51.0-1.1Q52.2-1.8 53.5-3.3Q54.7-4.8 56.4-7.6Q58.2-10.5 60.9-15.4L60.9-15.4Q63.0-19.1 65.6-23.4Q68.2-27.6 70.9-31.7Q73.6-35.8 75.8-38.9L75.8-38.9Q76.8-40.2 78.9-42.8Q81.0-45.5 83.5-48.7Q86.1-51.9 88.7-55.0Q91.2-58.1 93.1-60.4L93.1-60.4Q90.4-58.3 87.2-55.9Q84.0-53.4 80.9-50.5L80.9-50.5Q77.2-47.0 72.5-42.3Q67.8-37.5 61.3-31.2Q54.8-24.9 45.8-16.7L45.8-16.7Q39.6-11.1 33.7-6.8Q27.7-2.4 23.2-0.4L23.2-0.4Q21.4 0.3 19.5 1.2Q17.6 2.1 16.7 2.1ZM0.7-43.0L0.7-43.0Q0-43.0 0-43.8L0-43.8Q0-44.8 1.1-47.8Q2.3-50.7 5.5-54.2L5.5-54.2Q10.8-59.8 17.1-62.3Q23.4-64.8 29.0-64.8L29.0-64.8Q32.7-64.8 36.7-64.0Q40.6-63.1 44.2-61.9L44.2-61.9Q48.9-60.2 51.5-59.5Q54.2-58.8 57.3-58.8L57.3-58.8Q60.0-58.8 64.2-60.3Q68.4-61.7 72.1-64.8L72.1-64.8Q73.5-66.0 73.7-66.0L73.7-66.0Q74.2-66.0 74.2-65.7L74.2-65.7Q74.2-65.3 73.4-64.6L73.4-64.6Q68.0-59.7 63.0-57.8Q58.0-56.0 53.0-56.0L53.0-56.0Q49.0-56.0 45.5-56.8Q41.9-57.5 37.1-59.1L37.1-59.1Q33.9-60.2 31.6-60.6Q29.3-61.0 26.4-61.0L26.4-61.0Q22.6-61.0 18.5-59.7Q14.4-58.5 10.8-56.3Q7.3-54.0 4.8-51.0L4.8-51.0Q3.6-49.5 2.7-47.6Q1.7-45.8 1.7-44.3L1.7-44.3Q1.7-43.7 1.3-43.3Q1.0-43.0 0.7-43.0Z"/><path pathLength="1" d="M92.1 0.3L92.1 0.3Q87.4 0.3 85.3-2.2Q83.3-4.7 83.2-8.3L83.2-8.3Q83.1-10.9 84.2-14.2Q85.4-17.4 86.6-19.1L86.6-19.1Q90.2-24.1 94.4-27.3Q98.6-30.5 102.6-32.0Q106.6-33.4 109.7-33.4L109.7-33.4Q112.7-33.4 113.9-32.5Q115.1-31.5 115.1-30.2L115.1-30.2Q115.3-28.3 113.1-25.8Q110.9-23.3 105.5-20.4Q100.1-17.4 90.4-14.2L90.4-14.2Q88.7-11.5 88.1-9.5Q87.5-7.5 87.5-6.0L87.5-6.0Q87.5-3.7 89.0-2.4Q90.6-1.1 92.7-1.1L92.7-1.1Q97.3-1.1 101.3-2.9Q105.3-4.6 108.7-7.2Q112.0-9.9 114.6-12.6Q117.1-15.3 118.7-17.3Q120.3-19.3 120.8-19.8L120.8-19.8L121.9-19.0Q121.1-18.4 119.4-16.2Q117.7-14.1 115.0-11.3Q112.4-8.5 108.9-5.9Q105.4-3.2 101.2-1.5Q97.0 0.3 92.1 0.3ZM91.5-15.9L91.5-15.9Q101.0-19.2 106.4-22.8Q111.9-26.3 111.9-29.5L111.9-29.5Q111.9-32.3 109.4-32.3L109.4-32.3Q106.1-32.3 102.3-28.8Q98.5-25.2 93.4-18.6L93.4-18.6Q92.3-17.2 91.5-15.9Z"/><path pathLength="1" d="M117.3 0.1L117.3 0.1Q115.3 0.1 113.9-1.0Q112.6-2.2 112.6-3.9L112.6-3.9Q112.6-5.2 112.9-6.4Q113.2-7.7 114.3-9.6Q115.4-11.6 117.7-15.0Q119.9-18.4 123.8-23.9L123.8-23.9L161.5-77.9Q162.2-77.8 163.3-77.7Q164.3-77.6 166.3-77.7L166.3-77.7Q166.7-77.7 167.2-77.8Q167.7-77.8 168.3-77.9L168.3-77.9L128.2-22.2Q123.8-16.0 121.3-12.4Q118.8-8.8 117.6-7.0Q116.5-5.1 116.2-4.3Q115.9-3.5 115.9-2.9L115.9-2.9Q115.9-1.3 118.2-1.3L118.2-1.3Q121.0-1.3 124.2-3.0Q127.4-4.7 130.6-7.3Q133.7-9.8 136.3-12.5Q139.0-15.2 140.8-17.2Q142.6-19.3 143.2-19.8L143.2-19.8L144.2-19.0Q143.6-18.4 141.7-16.3Q139.7-14.2 137.0-11.4Q134.2-8.6 130.9-6.0Q127.6-3.4 124.1-1.6Q120.6 0.1 117.3 0.1Z"/><path pathLength="1" d="M147.8 0.3L147.8 0.3Q142.6 0.3 140.1-2.3Q137.6-4.8 137.6-8.5L137.6-8.5Q137.6-11.7 139.1-15.2Q140.6-18.8 143.7-22.4L143.7-22.4Q149.0-28.7 155.0-31.1Q160.9-33.6 165.2-33.4L165.2-33.4Q168.5-33.3 169.8-31.9Q171.0-30.5 171.1-28.9L171.1-28.9Q171.2-26.8 169.5-25.2Q167.8-23.5 165.9-23.5L165.9-23.5Q164.8-23.5 163.8-24.3Q162.8-25 162.7-26.4L162.7-26.4Q162.7-27.8 163.8-28.7Q164.9-29.6 166.4-29.7L166.4-29.7Q167.6-29.7 168.9-29.2L168.9-29.2L168.9-29.3Q168.9-30.6 168.0-31.4Q167.2-32.2 165.2-32.2L165.2-32.2Q161.9-32.2 157.3-28.6Q152.8-25.0 147.0-17.4L147.0-17.4Q144.3-13.9 143.4-11.2Q142.4-8.4 142.4-6.3L142.4-6.3Q142.4-4.2 144.0-2.7Q145.6-1.1 148.0-1.1L148.0-1.1Q152.4-1.1 156.4-2.7Q160.4-4.3 163.7-6.8Q167.1-9.3 169.7-11.9Q172.4-14.6 174.1-16.7Q175.8-18.8 176.5-19.7L176.5-19.7Q176.7-20.0 177.2-19.7Q177.8-19.3 177.5-19.0L177.5-19.0Q176.9-18.0 175.1-15.8Q173.3-13.6 170.5-10.8Q167.8-8.1 164.2-5.6Q160.7-3.0 156.5-1.4Q152.3 0.3 147.8 0.3Z"/><path pathLength="1" d="M179.3 0.1L179.3 0.1Q175.2 0.1 173.3-1.8Q171.3-3.7 171.1-6.4L171.1-6.4Q170.9-9.7 172.5-13.5Q174.0-17.3 175.8-19.9L175.8-19.9Q178.2-23.3 181.6-26.4Q185.1-29.5 189.1-31.5Q193.2-33.4 197.5-33.4L197.5-33.4Q200.1-33.4 202.0-32.1Q203.9-30.8 204.1-27.8L204.1-27.8Q204.3-23.7 202.4-19.1Q200.6-14.6 197.4-10.6L197.4-10.6Q197.8-9.2 199.6-9.2L199.6-9.2Q201.4-9.2 203.6-10.7Q205.7-12.1 207.7-14.1Q209.8-16.0 211.2-17.7Q212.7-19.3 213.2-19.8L213.2-19.8L214.3-19.0Q213.3-18.1 211.6-16.3Q209.9-14.5 207.8-12.5Q205.8-10.6 203.6-9.2Q201.4-7.9 199.5-7.9L199.5-7.9Q197.2-7.9 196.3-9.3L196.3-9.3Q192.7-5.2 188.2-2.6Q183.7 0.1 179.3 0.1ZM180.6-1.4L180.6-1.4Q182.3-1.4 184.6-2.3Q186.8-3.3 189.1-4.9L189.1-4.9Q192.8-7.6 195.8-11.2L195.8-11.2L195.8-11.4Q195.8-14.5 197.4-16.2Q199.0-18.0 200.5-18.5L200.5-18.5Q202.9-23.5 202.7-27.4L202.7-27.4Q202.5-29.8 201.4-30.8Q200.3-31.7 199.0-31.7L199.0-31.7Q196.2-31.7 192.1-28.3Q187.9-25 182.9-18.7L182.9-18.7Q179.2-14.2 177.8-11.0Q176.4-7.9 176.6-5.6L176.6-5.6Q176.6-4.3 177.5-2.8Q178.4-1.4 180.6-1.4Z"/><path pathLength="1" d="M260.1 0.2L260.1 0.2Q257.4 0.2 255.5-0.8Q253.5-1.9 253.5-3.6L253.5-3.6Q253.5-4.9 254.2-6.7Q254.8-8.5 257.1-11.6Q259.4-14.8 264.2-20.2L264.2-20.2Q268.0-24.5 269.5-26.9Q271.0-29.3 271.0-30.5L271.0-30.5Q271.0-31.2 270.5-31.7Q270.0-32.2 268.6-32.2L268.6-32.2Q267.4-32.2 265.6-31.4Q263.8-30.6 260.6-28.2L260.6-28.2Q256.8-25.3 251.6-20.0Q246.5-14.8 240.2-6.9L240.2-6.9L235.7-0.9Q234.5-1.2 232.9-1.2L232.9-1.2Q231.2-1.2 230.0-1.0Q228.8-0.8 228.3-0.7L228.3-0.7Q231.2-4.2 232.7-6.2Q234.3-8.1 235.3-9.3Q236.2-10.5 237.1-11.6Q238.0-12.8 239.4-14.6Q240.8-16.5 243.4-19.9L243.4-19.9Q246.2-23.6 247.6-25.8Q249.0-27.9 249.5-29.0Q250-30.1 250-30.7L250-30.7Q250-32.2 247.6-32.2L247.6-32.2Q246.4-32.2 244.3-31.4Q242.3-30.5 239.3-28.1L239.3-28.1Q235.9-25.4 230.8-20.2Q225.7-14.9 219.1-6.9L219.1-6.9L214.6-0.9Q213.9-1.1 213.2-1.1Q212.5-1.2 211.8-1.2L211.8-1.2Q210.1-1.2 208.9-1.0Q207.7-0.8 207.2-0.7L207.2-0.7Q212.6-8.6 216.3-13.8Q220.0-19.0 222.2-22.1Q224.4-25.2 225.5-26.9Q226.6-28.5 227.0-29.2Q227.4-29.9 227.4-30.4L227.4-30.4Q227.5-31.8 226.4-31.8L226.4-31.8Q225.7-31.8 224.2-30.4Q222.8-29.1 220.9-27.0Q219.1-25.0 217.3-22.8Q215.6-20.6 214.3-19.0L214.3-19.0Q213.9-18.8 213.4-19.2L213.4-19.2Q213.1-19.7 213.2-19.8L213.2-19.8Q214.6-21.3 216.4-23.6Q218.2-25.9 220.2-28.1Q222.1-30.4 224.2-31.9Q226.2-33.4 228.1-33.4L228.1-33.4Q229.5-33.4 230.9-32.8Q232.3-32.2 232.1-29.9L232.1-29.9Q232.0-29.2 231.6-28.0Q231.2-26.8 229.8-24.9L229.8-24.9L219.6-10.6L219.8-10.1Q226.7-18.0 231.4-22.8Q236.1-27.6 239.1-29.7L239.1-29.7Q241.9-31.9 244.1-32.7Q246.2-33.4 248.1-33.4L248.1-33.4Q251.3-33.4 252.6-31.9Q254.0-30.4 253.9-28.5L253.9-28.5Q253.8-26.8 253.3-25.3Q252.9-23.9 251.3-21.4L251.3-21.4Q255.5-25.8 258.9-28.5L258.9-28.5Q262.5-31.5 264.9-32.5Q267.2-33.4 269.2-33.4L269.2-33.4Q272.4-33.4 273.7-31.9Q275.0-30.4 274.9-28.5L274.9-28.5Q274.9-26.6 273.6-23.9Q272.4-21.1 269.4-17.1Q266.4-13.1 260.9-7.2L260.9-7.2Q258.4-4.5 257.9-3.8Q257.4-3.0 257.4-2.4L257.4-2.4L257.1-2.3Q257.1-1.2 260.6-1.2L260.6-1.2Q263.0-1.2 265.9-2.9Q268.7-4.6 271.6-7.2Q274.4-9.8 276.9-12.5Q279.4-15.2 281.1-17.2Q282.8-19.3 283.3-19.8L283.3-19.8L284.3-19.0Q283.7-18.4 282.0-16.2Q280.2-14.1 277.6-11.4Q275-8.6 272.0-5.9Q268.9-3.3 265.9-1.5Q262.8 0.2 260.1 0.2Z"/><path pathLength="1" d="M286.9 0.3L286.9 0.3Q282.1 0.3 280.0-2.2Q278.0-4.7 277.9-8.3L277.9-8.3Q277.8-10.9 279.0-14.2Q280.1-17.4 281.3-19.1L281.3-19.1Q284.9-24.1 289.1-27.3Q293.3-30.5 297.3-32.0Q301.4-33.4 304.4-33.4L304.4-33.4Q307.4-33.4 308.6-32.5Q309.8-31.5 309.9-30.2L309.9-30.2Q310.0-28.3 307.8-25.8Q305.7-23.3 300.2-20.4Q294.8-17.4 285.1-14.2L285.1-14.2Q283.4-11.5 282.8-9.5Q282.2-7.5 282.2-6.0L282.2-6.0Q282.2-3.7 283.8-2.4Q285.3-1.1 287.4-1.1L287.4-1.1Q292.0-1.1 296.0-2.9Q300.0-4.6 303.4-7.2Q306.7-9.9 309.3-12.6Q311.8-15.3 313.4-17.3Q315.0-19.3 315.6-19.8L315.6-19.8L316.6-19.0Q315.9-18.4 314.1-16.2Q312.4-14.1 309.7-11.3Q307.1-8.5 303.6-5.9Q300.1-3.2 295.9-1.5Q291.7 0.3 286.9 0.3ZM286.2-15.9L286.2-15.9Q295.7-19.2 301.2-22.8Q306.6-26.3 306.6-29.5L306.6-29.5Q306.6-32.3 304.1-32.3L304.1-32.3Q300.8-32.3 297.0-28.8Q293.2-25.2 288.1-18.6L288.1-18.6Q287.1-17.2 286.2-15.9Z"/></svg>
+    <p class="rvl-h"><span class="ln"><span>To the heart of</span></span><span class="ln"><span>Kampar</span></span></p>
+    <p class="sec-tag rvl-tag">Where Every Stay Feels Special</p>
+  </div>
+</header>
+
+<main id="main">
+  <section class="welcome" aria-labelledby="welcome-title"><div class="welcome-in">
+    <figure class="gallery" aria-roledescription="gallery" aria-label="Hotel photos">
+      <div class="g-main"><img id="g-img" src="slides/03.jpg" alt="" loading="lazy"></div>
+      <div class="g-bar">
+        <button class="g-nav g-prev" type="button" aria-label="Previous photo">&lsaquo;</button>
+        <ul class="g-thumbs"></ul>
+        <button class="g-nav g-next" type="button" aria-label="Next photo">&rsaquo;</button>
+      </div>
+    </figure>
+    <div>
+      <h2 id="welcome-title" class="sr-only">Welcome to the heart of Kampar</h2>
+      <p class="lede">Whether you're here for business, family or celebration, we'll make your time in Kampar truly memorable</p>
+      <div class="about">
+        <p>Grand Kampar Hotel is a 3 star deluxe hotel in Kampar lies within Kinta Valley, close proximity to Cameron Highlands, Perak, Malaysia.</p>
+        <div id="about-more" hidden>
+          <p>Grand Kampar Hotel is an impressive Spanish architecture and situated in the heart of Taman Bandar Baru Kampar, which is the fastest growing township in the area. The town was a centre in the tin mine industry, founded in 1887. The name Kampar was derived from the Cantonese words “kam pou”. It means 'precious gold' and refers to the town's previously large tin reserves.</p>
+          <p>Located within the vicinity of this hotel is Kolej Tunku Abdul Rahman, University Tunku Abdul Rahman (Main Campus), banks, corporations, and factories. A wide variety of restaurants and bistros are within walking distance. Eco-recreation activities such as bird watching, trekking, fishing, caving and white water rafting are within easy reach.</p>
+        </div>
+        <button class="read-more" type="button" aria-haspopup="dialog" aria-controls="about-more"><span class="rm-txt">Read more</span><span class="pm" aria-hidden="true"></span></button>
+      </div>
+      <ul class="facts">
+        <li class="fact"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 20s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="11" cy="9" r="2.3" fill="currentColor"/></svg>
+          <div><span class="fact-lab">Find us</span><span class="fact-val">2188, Jalan Timah, Bandar Baru,<br>31900 Kampar, Perak, Malaysia</span></div></li>
+        <li class="fact" id="weather" hidden><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M9 3.5a2 2 0 0 1 4 0v9.2a4 4 0 1 1-4 0z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="11" cy="15.8" r="1.7" fill="currentColor"/></svg>
+          <div><span class="fact-lab">Kampar weather</span><span class="fact-val"><span class="temp" id="w-temp"></span> <span id="w-desc"></span></span></div></li>
+      </ul>
+    </div>
+  </div></section>
+
+  <!-- Rooms & Suites: the five official categories (grandkamparhotel.com.my/rooms), official photos only.
+       PLACEHOLDER PRICES: made up for the mock-up, same numbers as build-rooms.ps1. Replace with the hotel's real rates before launch. -->
+  <section class="rooms" aria-labelledby="rooms-title">
+    <div class="rs-top"><h2 id="rooms-title">Rooms &amp; Suites</h2><a class="rooms-all" href="rooms.html">View all rooms <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4 13.5 8l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+    <div class="rs on" style="--p:0"><img src="rooms/sdk-full.jpg" alt="Standard Deluxe King room with one king bed" width="1200" height="800" loading="lazy"><button type="button" aria-label="Show Standard Deluxe"><span>King or twin &middot; City view</span><b>Standard<br>Deluxe</b></button></div>
+    <div class="rs" style="--p:1"><img src="rooms/edk-full.jpg" alt="Executive Deluxe King room with one king bed and a carpeted floor" width="1200" height="800" loading="lazy"><button type="button" aria-label="Show Executive Deluxe"><span>Carpeted floor &middot; City view</span><b>Executive<br>Deluxe</b></button></div>
+    <div class="rs" style="--p:2"><img src="rooms/td-full.jpg" alt="Triple Deluxe room with one king bed and one single bed" width="1200" height="800" loading="lazy"><button type="button" aria-label="Show Triple Deluxe"><span>1 king + 1 single bed</span><b>Triple<br>Deluxe</b></button></div>
+    <div class="rs" style="--p:3"><img src="rooms/fs-full.jpg" alt="Family Suite with one king bed and two single beds" width="1600" height="1067" loading="lazy"><button type="button" aria-label="Show Family Suite"><span>Living area &middot; Bathtub</span><b>Family<br>Suite</b></button></div>
+    <div class="rs" style="--p:4"><img src="rooms/es-full.jpg" alt="Executive Suite bedroom with a king bed and a seating corner" width="1200" height="800" loading="lazy"><button type="button" aria-label="Show Executive Suite"><span>Living room &middot; Bathtub</span><b>Executive<br>Suite</b></button></div>
+    <div class="rs-text on">
+      <p class="rs-kick">King or twin &middot; City view</p>
+      <h3 aria-label="Standard Deluxe"><span><i>Standard</i></span><span><i>Deluxe</i></span></h3>
+      <p class="rs-desc">A contemporary room looking out over the city, set up with one king bed or two single beds, free Wi-Fi and Astro TV.</p>
+      <p class="rs-price">From <b>RM 188</b> / night</p>
+      <a class="rs-view" href="room-standard-deluxe.html">View room<span class="sr">: Standard Deluxe</span></a>
+    </div>
+    <div class="rs-text">
+      <p class="rs-kick">Carpeted floor &middot; City view</p>
+      <h3 aria-label="Executive Deluxe"><span><i>Executive</i></span><span><i>Deluxe</i></span></h3>
+      <p class="rs-desc">The Deluxe layout with a carpeted floor, city views and a choice of one king bed or two single beds.</p>
+      <p class="rs-price">From <b>RM 218</b> / night</p>
+      <a class="rs-view" href="room-executive-deluxe.html">View room<span class="sr">: Executive Deluxe</span></a>
+    </div>
+    <div class="rs-text">
+      <p class="rs-kick">1 king + 1 single bed</p>
+      <h3 aria-label="Triple Deluxe"><span><i>Triple</i></span><span><i>Deluxe</i></span></h3>
+      <p class="rs-desc">One king bed and one single bed, with free Wi-Fi, Astro TV and three complimentary bottles of mineral water.</p>
+      <p class="rs-price">From <b>RM 248</b> / night</p>
+      <a class="rs-view" href="room-triple-deluxe.html">View room<span class="sr">: Triple Deluxe</span></a>
+    </div>
+    <div class="rs-text">
+      <p class="rs-kick">Living area &middot; Bathtub</p>
+      <h3 aria-label="Family Suite"><span><i>Family</i></span><span><i>Suite</i></span></h3>
+      <p class="rs-desc">A suite with a separate living area and a bathtub, one king bed and two single beds.</p>
+      <p class="rs-price">From <b>RM 318</b> / night</p>
+      <a class="rs-view" href="room-family-suite.html">View room<span class="sr">: Family Suite</span></a>
+    </div>
+    <div class="rs-text">
+      <p class="rs-kick">Living room &middot; Bathtub</p>
+      <h3 aria-label="Executive Suite"><span><i>Executive</i></span><span><i>Suite</i></span></h3>
+      <p class="rs-desc">A suite with a king bed, a separate living room and a bathtub, plus a minibar and coffee and tea making facilities.</p>
+      <p class="rs-price">From <b>RM 398</b> / night</p>
+      <a class="rs-view" href="room-executive-suite.html">View room<span class="sr">: Executive Suite</span></a>
+    </div>
+    <div class="rs-nav"><button class="rs-prev" type="button" aria-label="Previous room"><span style="display:grid;transform:rotate(180deg)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><button class="rs-next" type="button" aria-label="Next room"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="rs-bar" aria-hidden="true"><i></i></span><span class="rs-num" aria-hidden="true">01</span></div>
+  </section>
+
+  <section class="dining" aria-labelledby="dn-title">
+   <!-- Facts, hours and menu links: grandkamparhotel.com.my/dining-in-kampar (checked 7 Dec 2026). Photos are the hotel's own but not
+        matched to each outlet; swap in outlet photos when the hotel sends them. GK Cafe hours are from its 2023 menu. Still missing (hotel-questions.md):
+        halal status, and a WhatsApp reserve link (https://wa.me/<number>). -->
+   <div class="dn-stage">
+    <div class="dn-open">
+     <figure class="dn-ph"><img src="slides/10.jpg" alt=""></figure>
+     <div class="dn-top"><p class="sec-tag">Dining</p><p>Grand Kampar Hotel</p></div>
+     <h2 class="dn-head" id="dn-title"><span class="dn-sr">Dine your way</span><svg class="dn-write" viewBox="-33.1 -73.6 368 236" aria-hidden="true"><path class="g" pathLength="1" d="M77.7 0.3L77.7 0.3Q72.9 0.3 70.9-0.8Q68.9-2.0 68.9-3.3L68.9-3.3Q68.9-4.7 71.5-6.1Q74.1-7.5 79.0-7.5L79.0-7.5Q81.5-7.5 84.4-6.9Q87.4-6.3 92.5-4.8L92.5-4.8Q92.6-4.8 92.8-4.8Q92.9-4.7 93.1-4.6L93.1-4.6Q98.2-7.4 104.5-13.6Q110.8-19.7 120.1-31.0L120.1-31.0Q124.3-36.0 128.3-40.8Q132.3-45.6 137.7-50.6L137.7-50.6Q140.9-53.7 144.9-56.3L144.9-56.3Q141.5-61.6 135.5-64.0Q129.6-66.4 122.0-66.4L122.0-66.4Q116.2-66.4 110.7-64.5Q105.3-62.5 100.6-59.4Q95.8-56.2 92.3-52.2Q88.7-48.3 86.7-44.4Q84.8-40.4 84.8-37.0L84.8-37.0Q84.8-33.4 87.2-31.3Q89.6-29.2 94.0-29.2L94.0-29.2Q97.1-29.2 101.0-30.8Q105.0-32.4 109.1-35.3Q113.3-38.1 116.9-41.7Q120.5-45.3 122.8-49.3Q125.1-53.3 125.3-57.3L125.3-57.3Q125.5-58.4 125.9-58.4L125.9-58.4Q126.5-58.4 126.5-57.4L126.5-57.4Q126.5-52.1 123.8-46.9Q121.1-41.6 116.5-37.3Q111.9-33.0 106.0-30.4Q100.2-27.8 93.9-27.8L93.9-27.8Q90.9-27.8 88.2-29.1Q85.4-30.4 83.7-32.7Q81.9-35.0 81.9-38.1L81.9-38.1Q81.9-43.6 85.0-48.8Q88.1-54.1 93.6-58.3Q99.0-62.5 106.3-65.1Q113.5-67.6 121.7-67.6L121.7-67.6Q130.2-67.6 136.5-64.9Q142.9-62.3 146.7-57.5L146.7-57.5Q151.5-60.5 156.8-62.6Q162.1-64.7 166.7-64.9L166.7-64.9Q167.4-64.9 167.4-64.5L167.4-64.5Q167.4-64.2 167.2-64.0Q166.9-63.9 165.8-63.7L165.8-63.7Q161.4-63.2 157.0-60.9Q152.6-58.7 148.4-55.1L148.4-55.1Q152.0-49.1 152.0-41.0L152.0-41.0Q152.0-32.0 148.6-24.5Q145.1-17.0 139.2-11.5Q133.3-6.0 125.8-2.9Q118.3 0.1 110.2 0.1L110.2 0.1Q106.5 0.1 103.1-0.5Q99.8-1.1 95.2-2.4L95.2-2.4Q87.3 0.3 77.7 0.3ZM110.4-1.4L110.4-1.4Q117.6-1.4 124.4-4.3Q131.3-7.2 136.8-12.5Q142.3-17.8 145.6-25.0Q148.9-32.3 148.9-40.8L148.9-40.8Q148.9-48.2 146.5-53.4L146.5-53.4Q140.9-48.2 135.7-40.7L135.7-40.7Q130.1-32.6 124.5-25.3Q118.8-17.9 112.3-12.2Q105.7-6.5 97.5-3.3L97.5-3.3Q100-2.5 103.1-1.9Q106.1-1.4 110.4-1.4ZM78.5-1.3L78.5-1.3Q81.8-1.3 84.8-1.7Q87.8-2.2 90.9-3.6L90.9-3.6Q87.7-4.4 84.7-4.9Q81.8-5.4 78.6-5.4L78.6-5.4Q74.5-5.4 72.4-4.8Q70.3-4.2 70.3-3.3L70.3-3.3Q70.3-1.3 78.5-1.3Z"/><path class="g" pathLength="1" d="M175.8-42.8L175.8-42.8Q174.5-42.8 173.7-43.6Q172.9-44.5 172.9-45.8L172.9-45.8Q172.9-47.5 174.3-49.0Q175.7-50.4 177.7-50.4L177.7-50.4Q179.1-50.4 179.9-49.5Q180.7-48.6 180.7-47.3L180.7-47.3Q180.7-45.5 179.2-44.1Q177.6-42.8 175.8-42.8ZM150.9 0.1L150.9 0.1Q147.9 0.1 146.1-1.0Q144.2-2.1 144.2-4.0L144.2-4.0Q144.2-5.4 145.0-7.3Q145.7-9.3 147.8-12.4Q149.9-15.5 153.8-20.5Q157.8-25.5 164.3-33.1L164.3-33.1Q164.7-33.1 166.4-33.0Q168.1-33.0 169.0-33.0L169.0-33.0Q169.8-33.0 170.2-33.0Q170.7-33.0 171.0-33.1L171.0-33.1Q163.9-24.7 159.4-19.2Q154.9-13.8 152.4-10.6Q150-7.4 149.1-5.7Q148.1-4.0 148.1-2.9L148.1-2.9Q148.1-1.7 149.5-1.5Q150.9-1.3 151.7-1.3L151.7-1.3Q154.3-1.3 157.5-3.1Q160.6-4.8 163.7-7.5Q166.8-10.2 169.5-12.9Q172.1-15.6 173.8-17.6Q175.5-19.6 175.8-19.9L175.8-19.9L176.8-19.0Q176.3-18.4 174.5-16.3Q172.7-14.2 170.0-11.5Q167.3-8.7 164.1-6.1Q160.9-3.4 157.5-1.7Q154.1 0.1 150.9 0.1Z"/><path class="g" pathLength="1" d="M202.4 0.1L202.4 0.1Q199.7 0.1 197.7-0.9Q195.8-2.0 195.8-3.7L195.8-3.7Q195.8-5.0 196.3-6.8Q196.9-8.5 199.1-11.7Q201.4-14.8 206.2-20.2L206.2-20.2Q210.0-24.5 211.5-26.9Q212.9-29.3 212.9-30.5L212.9-30.5Q212.9-31.2 212.5-31.7Q212.0-32.2 210.6-32.2L210.6-32.2Q209.6-32.2 208.0-31.6Q206.3-31.0 204.1-29.4L204.1-29.4Q200.2-26.8 194.6-21.3Q189.0-15.8 181.7-6.9L181.7-6.9L177.2-0.9Q175.9-1.2 174.4-1.2L174.4-1.2Q172.6-1.2 171.5-1.0Q170.3-0.8 169.7-0.7L169.7-0.7Q175.2-8.6 178.9-13.8Q182.5-19.0 184.7-22.1Q187.0-25.2 188.1-26.9Q189.2-28.5 189.6-29.2Q189.9-29.9 190.0-30.4L190.0-30.4Q190.1-31.8 188.9-31.8L188.9-31.8Q188.2-31.8 186.8-30.4Q185.3-29.1 183.5-27.0Q181.6-25.0 179.9-22.8Q178.1-20.6 176.8-19.0L176.8-19.0Q176.5-18.8 175.9-19.2L175.9-19.2Q175.6-19.7 175.8-19.8L175.8-19.8Q177.2-21.3 179.0-23.6Q180.8-25.9 182.7-28.1Q184.7-30.4 186.7-31.9Q188.8-33.4 190.7-33.4L190.7-33.4Q192.1-33.4 193.5-32.8Q194.9-32.2 194.6-29.9L194.6-29.9Q194.6-29.2 194.1-28.0Q193.7-26.8 192.4-24.9L192.4-24.9L182.1-10.6L182.4-10.1Q190.0-18.7 195.1-23.6Q200.2-28.5 203.7-30.9L203.7-30.9Q206.1-32.4 207.8-32.9Q209.6-33.4 211.1-33.4L211.1-33.4Q214.3-33.4 215.6-31.9Q216.9-30.4 216.8-28.5L216.8-28.5Q216.8-26.6 215.6-23.9Q214.3-21.1 211.3-17.1Q208.3-13.1 202.9-7.2L202.9-7.2Q200.4-4.5 199.9-3.8Q199.4-3.0 199.4-2.4L199.4-2.4Q199.4-1.9 200.4-1.6Q201.4-1.3 202.9-1.3L202.9-1.3Q205.9-1.3 209.0-3.0Q212.1-4.7 215.1-7.3Q218.0-9.8 220.5-12.5Q222.9-15.2 224.5-17.2Q226.2-19.3 226.7-19.8L226.7-19.8L227.7-19.0Q227.1-18.4 225.4-16.3Q223.7-14.2 221.2-11.4Q218.7-8.6 215.6-6.0Q212.5-3.4 209.1-1.6Q205.8 0.1 202.4 0.1Z"/><path class="g" pathLength="1" d="M230.2 0.3L230.2 0.3Q225.4 0.3 223.4-2.2Q221.3-4.7 221.2-8.3L221.2-8.3Q221.2-10.9 222.3-14.2Q223.4-17.4 224.7-19.1L224.7-19.1Q228.3-24.1 232.5-27.3Q236.7-30.5 240.7-32.0Q244.7-33.4 247.8-33.4L247.8-33.4Q250.8-33.4 252.0-32.5Q253.2-31.5 253.2-30.2L253.2-30.2Q253.4-28.3 251.2-25.8Q249.0-23.3 243.6-20.4Q238.2-17.4 228.5-14.2L228.5-14.2Q226.8-11.5 226.2-9.5Q225.6-7.5 225.6-6.0L225.6-6.0Q225.6-3.7 227.1-2.4Q228.7-1.1 230.8-1.1L230.8-1.1Q235.4-1.1 239.4-2.9Q243.4-4.6 246.8-7.2Q250.1-9.9 252.6-12.6Q255.2-15.3 256.8-17.3Q258.4-19.3 258.9-19.8L258.9-19.8L260.0-19.0Q259.2-18.4 257.5-16.2Q255.8-14.1 253.1-11.3Q250.4-8.5 247.0-5.9Q243.5-3.2 239.3-1.5Q235.1 0.3 230.2 0.3ZM229.6-15.9L229.6-15.9Q239.1-19.2 244.5-22.8Q250-26.3 250-29.5L250-29.5Q250-32.3 247.5-32.3L247.5-32.3Q244.2-32.3 240.4-28.8Q236.6-25.2 231.5-18.6L231.5-18.6Q230.4-17.2 229.6-15.9Z"/><path pathLength="1" d="M-22.9 156.4L-22.9 156.4Q-25.0 156.4-26.0 155.4Q-27.1 154.3-27.1 153.2L-27.1 153.2Q-27.1 150.5-24.0 147.3Q-21.0 144.1-13.5 139.9Q-5.9 135.7 7.5 130.1L7.5 130.1Q11.5 125.2 16.4 118.9Q21.3 112.7 27.3 104.9L27.3 104.9L26.8 104.7Q24.1 107.6 19.9 110.7Q15.8 113.8 11.3 116.0Q6.8 118.1 2.9 118.1L2.9 118.1Q-2.6 118.1-2.6 114.0L-2.6 114.0Q-2.6 112.3-2.0 110.5Q-1.4 108.6 0.4 105.7Q2.2 102.8 5.8 97.7L5.8 97.7Q8.0 95.0 11.2 91.8Q14.3 88.6 18.0 84.8L18.0 84.8Q19.5 85.0 20.3 85.1Q21.0 85.1 22.2 85.1L22.2 85.1Q24.3 85.1 25.6 85.0L25.6 85.0Q22.3 88.0 20.2 90.1Q18.2 92.3 16.6 94.2Q14.9 96.1 12.6 98.6L12.6 98.6Q11.5 99.8 9.6 102.0Q7.6 104.1 5.6 106.5Q3.6 109.0 2.2 111.1Q0.8 113.3 0.8 114.6L0.8 114.6Q0.8 116.2 1.7 116.5Q2.5 116.8 3.3 116.8L3.3 116.8Q7.7 116.8 12.3 114.3Q17.0 111.8 21.3 108.0Q25.6 104.1 28.9 100.1L28.9 100.1Q33.8 94.7 36.8 91.0Q39.8 87.4 41.8 85.0L41.8 85.0Q42.3 85.1 43.2 85.2Q44.0 85.3 44.8 85.3L44.8 85.3Q45.5 85.3 46.6 85.3Q47.7 85.2 48.3 85.1L48.3 85.1L31.3 106.1Q26.7 112.4 22.7 117.7Q18.8 122.9 15.3 127.3L15.3 127.3Q22.0 124.1 26.6 121.2Q31.2 118.4 34.7 115.2Q38.2 112.1 41.7 108.0Q45.2 103.9 49.9 98.2L49.9 98.2L50.9 99.0Q46.9 103.9 43.7 107.6Q40.5 111.2 37.5 114.1Q34.6 117.0 31.3 119.4Q28.0 121.9 23.7 124.3Q19.5 126.7 13.6 129.5L13.6 129.5Q6.7 138.2 1.6 143.5Q-3.4 148.8-7.4 151.6Q-11.4 154.4-15.1 155.4Q-18.8 156.4-22.9 156.4ZM-22.7 155.1L-22.7 155.1Q-19.9 155.1-17.3 154.1Q-14.6 153.2-11.5 150.7Q-8.3 148.2-4.2 143.7Q0 139.2 5.8 132.2L5.8 132.2Q-5.4 136.9-12.3 140.7Q-19.2 144.4-22.4 147.4Q-25.5 150.4-25.5 153.2L-25.5 153.2Q-25.5 153.7-24.9 154.4Q-24.2 155.1-22.7 155.1Z"/><path pathLength="1" d="M52.7 118.1L52.7 118.1Q48.6 118.1 46.7 116.2Q44.7 114.3 44.5 111.6L44.5 111.6Q44.3 108.3 45.9 104.5Q47.4 100.7 49.2 98.1L49.2 98.1Q51.6 94.7 55.0 91.6Q58.4 88.5 62.5 86.5Q66.6 84.6 70.9 84.6L70.9 84.6Q73.5 84.6 75.4 85.9Q77.2 87.2 77.4 90.2L77.4 90.2Q77.7 94.3 75.8 98.9Q74.0 103.4 70.8 107.4L70.8 107.4Q71.1 108.8 73.0 108.8L73.0 108.8Q74.8 108.8 77.0 107.3Q79.1 105.9 81.1 103.9Q83.2 102.0 84.6 100.3Q86.1 98.7 86.6 98.2L86.6 98.2L87.6 99.0Q86.7 99.9 85.0 101.7Q83.3 103.5 81.2 105.5Q79.2 107.4 77.0 108.8Q74.8 110.1 72.9 110.1L72.9 110.1Q70.6 110.1 69.7 108.7L69.7 108.7Q66.1 112.8 61.6 115.4Q57.1 118.1 52.7 118.1ZM54.0 116.6L54.0 116.6Q55.7 116.6 58.0 115.7Q60.2 114.7 62.5 113.1L62.5 113.1Q66.2 110.4 69.2 106.8L69.2 106.8L69.2 106.6Q69.2 103.5 70.8 101.8Q72.4 100.0 73.9 99.5L73.9 99.5Q76.3 94.5 76.1 90.6L76.1 90.6Q75.9 88.2 74.8 87.2Q73.7 86.3 72.4 86.3L72.4 86.3Q69.6 86.3 65.5 89.7Q61.3 93 56.3 99.3L56.3 99.3Q52.6 103.8 51.2 107.0Q49.8 110.1 50.0 112.4L50.0 112.4Q50.0 113.7 50.9 115.2Q51.8 116.6 54.0 116.6Z"/><path pathLength="1" d="M84.2 118.1L84.2 118.1Q81.1 118.1 79.7 116.5Q78.3 115.0 78.3 113.2L78.3 113.2Q78.1 109.6 81.0 105.3Q83.9 101.1 89.3 94.7L89.3 94.7Q91.2 92.5 93.3 89.9Q95.4 87.3 97.6 84.8L97.6 84.8Q99.3 85.1 101.5 85.1L101.5 85.1Q102.2 85.1 103.4 85.1Q104.6 85.0 105.0 85.0L105.0 85.0Q100.9 89.4 96.7 94.4Q92.6 99.3 89.3 103.3L89.3 103.3Q88.2 104.6 86.5 106.6Q84.8 108.6 83.5 110.8Q82.2 113.0 82.3 115.1L82.3 115.1Q82.3 115.8 82.8 116.3Q83.3 116.9 84.6 116.9L84.6 116.9Q85.6 116.9 87.7 116.2Q89.7 115.6 92.1 114.1L92.1 114.1Q95.4 111.9 99.5 108.1Q103.7 104.2 108.5 98.2L108.5 98.2Q109.6 96.9 110.3 96.0Q111.0 95.2 111.6 94.5L111.6 94.5Q113.3 92.4 115.3 90.0Q117.3 87.6 119.6 84.8L119.6 84.8Q121.2 85.0 121.8 85.1Q122.5 85.1 123.5 85.1L123.5 85.1Q125.8 85.1 127.1 85.0L127.1 85.0Q124.2 88.1 120.5 92.6Q116.8 97.0 113.2 101.5Q109.6 105.9 106.8 109.3L106.8 109.3Q104.5 112.0 103.9 113.0Q103.3 114.0 103.3 115.0L103.3 115.0Q103.3 115.6 103.7 116.1Q104.1 116.7 105.8 116.7L105.8 116.7Q108.4 116.7 111.5 115.0Q114.5 113.3 117.5 110.7Q120.5 108.2 123.1 105.5Q125.7 102.8 127.5 100.8Q129.3 98.7 129.9 98.2L129.9 98.2L130.9 99.0Q130.3 99.6 128.4 101.7Q126.5 103.8 123.8 106.6Q121.0 109.4 117.9 112.0Q114.7 114.6 111.5 116.4Q108.3 118.1 105.5 118.1L105.5 118.1Q103.5 118.1 102.2 117.0Q100.9 115.9 100.8 113.9L100.8 113.9Q100.8 112.2 101.3 110.3Q101.9 108.4 103.3 106.0L103.3 106.0Q97.2 112.6 92.3 115.5L92.3 115.5Q89.8 117.0 87.8 117.6Q85.7 118.1 84.2 118.1Z"/><path pathLength="1" d="M137.6 118.1L137.6 118.1Q134.9 118.1 133.2 116.7Q131.5 115.3 131.5 113.1L131.5 113.1Q131.5 109.2 137.2 103.6Q142.9 98.1 152.7 91.6L152.7 91.6Q147.7 90.8 144.1 89.9Q140.5 89.1 138.4 88.1L138.4 88.1Q137.4 90.1 135.5 92.9Q133.7 95.7 130.8 99.0L130.8 99.0Q128.9 101.3 127.9 102.2Q126.9 103.2 126.5 103.3Q126.2 103.5 126.1 103.6L126.1 103.6Q126.0 103.6 126.0 103.3Q125.9 103.0 126.0 102.8L126.0 102.8Q126.0 102.6 126.7 101.8Q127.4 101.1 129.8 98.2L129.8 98.2Q132.2 95.1 134.1 92.3Q136.0 89.5 137.1 87.4L137.1 87.4Q135.3 86.3 135.0 84.9L135.0 84.9Q134.6 82.6 135.9 80.7Q137.3 78.8 139.4 78.8L139.4 78.8Q141.9 78.8 141.9 81.0L141.9 81.0Q141.9 82.2 141.5 82.9Q141.1 83.7 140.6 84.5L140.6 84.5Q139.7 85.5 139.7 87.0L139.7 87.0Q139.7 87.5 141.4 88.1Q143.1 88.7 145.6 89.2Q148.0 89.7 150.4 90.0Q152.8 90.4 154.2 90.5L154.2 90.5Q155.1 90.6 155.3 90.8Q155.6 91.1 155.6 91.2L155.6 91.2Q155.6 91.7 154.2 92.9L154.2 92.9Q151.5 94.9 148.6 97.8Q145.8 100.7 143.4 103.8Q140.9 106.9 139.4 109.7Q137.9 112.4 137.9 114.1L137.9 114.1Q137.9 116.4 139.7 116.4L139.7 116.4Q142.1 116.4 145.0 114.8Q147.8 113.2 150.7 110.8Q153.6 108.3 156.2 105.7Q158.7 103.1 160.6 101.0Q162.5 99.0 163.2 98.2L163.2 98.2L164.2 99.0Q163.1 100.0 161.1 102.3Q159.1 104.5 156.5 107.2Q153.9 109.9 150.8 112.4Q147.7 114.9 144.3 116.5Q141.0 118.1 137.6 118.1Z"/><path pathLength="1" d="M179.1 118.1L179.1 118.1Q177.7 118.1 176.8 117.3Q175.9 116.6 175.9 115.0L175.9 115.0Q175.9 110.3 181.5 102.3Q187.2 94.3 197.3 84.8L197.3 84.8Q198.9 85.1 201.2 85.1L201.2 85.1Q201.9 85.1 203.1 85.1Q204.2 85.0 204.7 85.0L204.7 85.0Q200.8 89.0 196.5 93.6Q192.2 98.1 188.5 102.1Q184.9 106.0 182.8 108.5L182.8 108.5Q178.1 114.2 178.1 115.7L178.1 115.7Q178.1 116.2 178.3 116.5Q178.5 116.7 179.3 116.7L179.3 116.7Q181.3 116.7 184.8 115.1Q188.4 113.4 194.3 109.0L194.3 109.0Q197.6 106.6 200.6 103.8Q203.7 101.0 205.9 98.4L205.9 98.4Q208.3 95.7 210.2 93.6Q212.1 91.6 214.1 89.5Q216.1 87.5 218.7 84.8L218.7 84.8Q220.3 85.0 220.9 85.1Q221.5 85.1 222.7 85.1L222.7 85.1Q224.8 85.1 226.2 85.0L226.2 85.0Q223.9 87.3 221.0 90.5Q218.0 93.6 214.8 97.0Q211.7 100.4 208.8 103.6Q205.9 106.8 203.7 109.3L203.7 109.3Q201.4 112.0 200.5 113.5Q199.7 114.9 199.7 115.6L199.7 115.6Q199.7 116.7 200.9 116.7L200.9 116.7Q203.1 116.7 207.3 114.9Q211.4 113.0 216.1 109.7Q220.8 106.5 224.7 102.4L224.7 102.4Q227.9 99.0 229.7 96.7Q231.4 94.4 232.1 92.3Q232.8 90.2 232.8 87.5L232.8 87.5Q232.8 85.7 233.7 84.3Q234.7 82.9 236.2 82.9L236.2 82.9Q239.4 82.9 239.4 86.1L239.4 86.1Q239.4 88.1 237.6 91.6Q235.7 95.0 229.7 101.1L229.7 101.1Q228.9 101.9 227.8 102.8Q226.8 103.7 225.7 104.7L225.7 104.7Q225.0 106.3 225.4 107.4Q225.7 108.6 227.6 108.6L227.6 108.6Q229.3 108.6 231.3 107.4Q233.3 106.2 235.4 104.5Q237.4 102.7 239.0 101.0Q240.6 99.3 241.6 98.2L241.6 98.2L242.6 99.0Q241.0 100.8 238.4 103.3Q235.7 105.9 232.8 107.8Q229.9 109.8 227.2 109.8L227.2 109.8Q223.2 109.8 224.0 106.1L224.0 106.1Q220.2 109.1 215.7 111.8Q211.3 114.6 207.2 116.3Q203.1 118.1 200.4 118.1L200.4 118.1Q198.7 118.1 198.0 117.2Q197.3 116.3 197.3 114.9L197.3 114.9Q197.3 113.2 198.1 110.9Q198.8 108.6 200.6 105.6L200.6 105.6Q199.1 107.0 197.5 108.3Q195.9 109.7 194.3 110.8L194.3 110.8Q189.3 114.6 185.5 116.4Q181.7 118.1 179.1 118.1Z"/><path pathLength="1" d="M241.2 118.1L241.2 118.1Q238.0 118.1 236.6 116.4Q235.2 114.7 235.2 111.7L235.2 111.7Q235.2 108.4 236.5 104.7Q237.9 101.0 241.2 97.3L241.2 97.3Q247.8 89.7 253.5 87.1Q259.2 84.6 264.3 84.6L264.3 84.6Q266.8 84.6 268.6 85.6Q270.3 86.7 270.3 88.6L270.3 88.6Q270.3 90.0 269.7 91.4L269.7 91.4Q271.3 89.6 272.4 88.2Q273.5 86.8 274.5 85.5L274.5 85.5Q275.8 85.9 277.4 85.9L277.4 85.9Q278.1 85.9 279.3 85.9Q280.5 85.8 281.1 85.7L281.1 85.7L264.6 105.5Q261.5 109.3 260.2 111.6Q258.8 113.9 258.8 115.2L258.8 115.2Q258.8 116.7 260.3 116.7L260.3 116.7Q262.9 116.7 265.8 115.2Q268.6 113.7 271.3 111.2Q274.1 108.8 276.5 106.2Q278.9 103.6 280.7 101.4Q282.5 99.2 283.5 98.1L283.5 98.1L284.5 98.9Q283.4 100.1 281.4 102.4Q279.5 104.7 277.0 107.4Q274.5 110.1 271.6 112.5Q268.7 115.0 265.6 116.5Q262.5 118.1 259.6 118.1L259.6 118.1Q254.7 118.1 254.7 115.1L254.7 115.1Q254.7 113.9 255.1 112.8Q255.5 111.7 256.8 109.8Q258.1 108.0 260.6 104.9L260.6 104.9L260.1 104.7Q254.2 112.0 249.1 115.1Q244.0 118.1 241.2 118.1ZM241.4 116.6L241.4 116.6Q244.5 116.6 249.6 113.0Q254.7 109.4 261.9 100.9L261.9 100.9Q263.1 99.4 264.1 98.2Q265.1 97.0 266.0 95.9L266.0 95.9Q267.1 94.2 268.0 92.4Q268.9 90.5 268.9 89.0L268.9 89.0Q268.9 87.5 267.9 86.8Q266.8 86.1 265.5 86.1L265.5 86.1Q263.1 86.1 257.8 89.5Q252.4 93.0 246.0 100.5L246.0 100.5Q242.4 104.9 240.8 108.3Q239.2 111.8 239.2 114.1L239.2 114.1Q239.2 116.6 241.4 116.6Z"/><path pathLength="1" d="M255.1 156.4L255.1 156.4Q253.0 156.4 251.9 155.4Q250.8 154.3 250.8 153.2L250.8 153.2Q250.8 150.5 253.9 147.3Q256.9 144.1 264.5 139.9Q272.0 135.7 285.4 130.1L285.4 130.1Q289.5 125.2 294.3 118.9Q299.2 112.7 305.3 104.9L305.3 104.9L304.7 104.7Q302.0 107.6 297.9 110.7Q293.8 113.8 289.3 116.0Q284.8 118.1 280.8 118.1L280.8 118.1Q275.3 118.1 275.3 114.0L275.3 114.0Q275.3 112.3 276.0 110.5Q276.6 108.6 278.3 105.7Q280.1 102.8 283.7 97.7L283.7 97.7Q285.9 95.0 289.1 91.8Q292.2 88.6 295.9 84.8L295.9 84.8Q297.5 85.0 298.2 85.1Q299.0 85.1 300.1 85.1L300.1 85.1Q302.2 85.1 303.6 85.0L303.6 85.0Q300.2 88.0 298.2 90.1Q296.1 92.3 294.5 94.2Q292.9 96.1 290.6 98.6L290.6 98.6Q289.5 99.8 287.5 102.0Q285.5 104.1 283.5 106.5Q281.5 109.0 280.1 111.1Q278.7 113.3 278.7 114.6L278.7 114.6Q278.7 116.2 279.6 116.5Q280.5 116.8 281.2 116.8L281.2 116.8Q285.6 116.8 290.3 114.3Q294.9 111.8 299.2 108.0Q303.5 104.1 306.8 100.1L306.8 100.1Q311.8 94.7 314.8 91.0Q317.8 87.4 319.7 85.0L319.7 85.0Q320.3 85.1 321.1 85.2Q321.9 85.3 322.8 85.3L322.8 85.3Q323.4 85.3 324.5 85.3Q325.6 85.2 326.3 85.1L326.3 85.1L309.3 106.1Q304.6 112.4 300.7 117.7Q296.7 122.9 293.2 127.3L293.2 127.3Q300.0 124.1 304.5 121.2Q309.1 118.4 312.6 115.2Q316.1 112.1 319.6 108.0Q323.1 103.9 327.8 98.2L327.8 98.2L328.9 99.0Q324.8 103.9 321.6 107.6Q318.4 111.2 315.5 114.1Q312.5 117.0 309.2 119.4Q305.9 121.9 301.7 124.3Q297.4 126.7 291.5 129.5L291.5 129.5Q284.6 138.2 279.6 143.5Q274.5 148.8 270.5 151.6Q266.5 154.4 262.8 155.4Q259.2 156.4 255.1 156.4ZM255.3 155.1L255.3 155.1Q258.0 155.1 260.6 154.1Q263.3 153.2 266.4 150.7Q269.6 148.2 273.8 143.7Q277.9 139.2 283.7 132.2L283.7 132.2Q272.6 136.9 265.6 140.7Q258.7 144.4 255.6 147.4Q252.4 150.4 252.4 153.2L252.4 153.2Q252.4 153.7 253.1 154.4Q253.8 155.1 255.3 155.1Z"/></svg></h2>
+    </div>
+    <article class="dn-half dn-l" aria-labelledby="dn-cafe">
+     <figure class="dn-ph"><img src="slides/12.jpg" alt="Guest choosing pastries at the buffet"></figure>
+     <p class="dn-cap" aria-hidden="true">GK Cafe</p>
+     <div class="dn-tx">
+      <p class="sec-tag">International &amp; Asian</p>
+      <h3 id="dn-cafe">GK Cafe</h3>
+      <p class="dn-desc">À la carte dishes, the chefs' signature plates and set lunches, in a relaxed café inside the hotel.</p>
+      <p class="dn-when">12 noon – 9:30 pm</p>
+      <button type="button" class="dn-line" data-book="cafe" aria-controls="dn-menu">View menu <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4 13.5 8l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+     </div>
+    </article>
+    <article class="dn-half dn-rt" aria-labelledby="dn-mines">
+     <figure class="dn-ph"><img src="slides/14.jpg" alt="Buffet dishes served on banana leaves"></figure>
+     <p class="dn-cap" aria-hidden="true">Mines Fusion</p>
+     <div class="dn-tx">
+      <p class="sec-tag">East meets West</p>
+      <h3 id="dn-mines">Mines Fusion Restaurant</h3>
+      <p class="dn-desc">A menu with a new theme every month, blending Eastern and Western flavours and techniques.</p>
+      <p class="dn-when">Tue–Sun · 12–3 pm &amp; 5:30–9 pm · Closed Mon</p>
+      <button type="button" class="dn-line" data-book="mines" aria-controls="dn-menu"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8h-11M6.5 4 2.5 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> View menu</button>
+     </div>
+    </article>
+    <!-- Dishes and prices typed from the hotel's PDFs: Cafe-Menu-2023.pdf (prices incl. 6% SST) and Mines_Menu2024 (incl. 8% SST).
+         English names only. Update MENUS in the script when the menus change. -->
+    <aside class="dn-menu" id="dn-menu" aria-labelledby="mb-title" aria-hidden="true">
+     <button type="button" class="mb-close" aria-label="Close the menu"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+     <p class="sec-tag mb-kind">The menu</p>
+     <h3 class="mb-name" id="mb-title">Menu</h3>
+     <div class="mb-stage"><div class="mb-book" tabindex="0" role="region" aria-roledescription="menu book" aria-label="Menu book. Use the arrow keys to turn the pages."></div></div>
+     <div class="mb-bar">
+      <button type="button" class="mb-prev" aria-label="Previous page"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8h-11M6.5 4 2.5 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="mb-count" aria-live="polite"></span>
+      <button type="button" class="mb-next" aria-label="Next page"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4 13.5 8l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+     </div>
+     <div class="mb-acts"><a class="dn-gold" href="tel:+6054662111">Call to reserve</a><a class="mb-pdf" href="https://www.grandkamparhotel.com.my/wp-content/uploads/2023/08/Cafe-Menu-2023.pdf" target="_blank" rel="noopener">Download the PDF</a></div>
+    </aside>
+   </div>
+  </section>
+
+  <section class="explore" aria-labelledby="ex-title">
+   <!-- Explore, kept to what a guest needs: where things are (a line-drawn route), and the places worth the drive.
+        Places from the Kampar District Council fun map (2023); road distances from OpenStreetMap routing. -->
+   <header class="xh">
+    <span class="xo" aria-hidden="true"><i></i><b></b><i></i></span>
+    <p class="xh-tag">Explore Kampar &amp; Perak</p>
+    <h2 id="ex-title" class="x-rise"><span>From our door to the Kinta&nbsp;Valley</span></h2>
+   </header>
+
+   <div class="xr">
+    <p class="xr-hint"><i aria-hidden="true"></i>Click a green dot for more info</p>
+    <p class="xr-l">Kampar sits on the old trunk road between Ipoh and Kuala Lumpur, in the tin country of the Kinta Valley.</p>
+    <!-- Stops at their true bearing from the hotel, on a square-root distance scale so town and Gopeng both fit. -->
+    <svg viewBox="0 0 640 640" role="img" aria-labelledby="xr-t">
+     <title id="xr-t">Route map from Grand Kampar Hotel: Tin Mining Museum 200 m, Kampar old town 3.5 km, Gua Tempurung 15 km, Gopeng 19 km, Gaharu Tea Valley 22 km, Ipoh 30 km, Cameron Highlands 80 km and Kuala Lumpur 169 km</title>
+     <defs><mask id="xr-m" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="640">
+      <path class="xr-draw" pathLength="1" d="M212 52C262 66 318 78 340 113C356 200 300 330 300 470C300 520 352 552 357 594C360 618 330 632 300 660"/>
+      <path class="xr-draw" pathLength="1" d="M340 113C376 108 410 110 438 116"/>
+      <path class="xr-draw" pathLength="1" d="M340 113C372 138 408 160 439 180C478 232 560 268 640 282"/>
+     </mask></defs>
+     <g mask="url(#xr-m)">
+      <path class="xr-route" d="M212 52C262 66 318 78 340 113C356 200 300 330 300 470C300 520 352 552 357 594C360 618 330 632 300 660"/>
+      <path class="xr-route" d="M340 113C376 108 410 110 438 116"/>
+      <path class="xr-route" d="M340 113C372 138 408 160 439 180C478 232 560 268 640 282"/>
+     </g>
+     <g class="xr-stop" data-k="ipoh"><circle cx="212" cy="52" r="5"/><text x="198" y="48" text-anchor="end">Ipoh</text><text x="198" y="64" text-anchor="end">30 km</text></g>
+     <g class="xr-stop" data-k="gopeng"><circle cx="340" cy="113" r="5"/><text x="326" y="108" text-anchor="end">Gopeng</text><text x="326" y="123" text-anchor="end">19 km</text></g>
+     <g class="xr-stop xr-g" data-k="gaharu"><circle cx="438" cy="116" r="5"/><text x="452" y="104">Gaharu Tea Valley</text><text x="452" y="119">22 km</text></g>
+     <g class="xr-stop" data-k="cave"><circle cx="439" cy="180" r="5"/><text x="453" y="176">Gua Tempurung</text><text x="453" y="191">15 km</text></g>
+     <g class="xr-stop" data-k="cameron"><circle cx="600" cy="273.2" r="5"/><text x="612" y="300" text-anchor="end">Cameron Highlands</text><text x="612" y="315" text-anchor="end">80 km &rarr;</text></g>
+     <g class="xr-stop" data-k="museum"><circle cx="308" cy="505" r="5"/><text x="322" y="510">Tin Mining Museum</text><text x="322" y="525">200 m</text></g>
+     <g class="xr-stop" data-k="town"><circle cx="357" cy="594" r="5"/><text x="371" y="592">Kampar old town</text><text x="371" y="607">3.5 km</text></g>
+     <g class="xr-stop"><text x="318" y="614" text-anchor="end">Kuala Lumpur</text><text x="318" y="630" text-anchor="end">169 km &darr;</text></g>
+     <g class="xr-stop xr-home"><circle cx="300" cy="470" r="20"/><circle cx="300" cy="470" r="7"/><text x="282" y="466" text-anchor="end">Grand Kampar Hotel</text><text x="282" y="481" text-anchor="end">You are here</text></g>
+    </svg>
+    <div class="xr-card" hidden></div>
+    <div class="xr-r">
+     <p>Caves, tea hills and white water at Gopeng are all within 25 km of our door. Ipoh is 30 km north.</p>
+     <p class="xr-go">KTM Kampar station &middot; 4 km<br>PLUS Expressway &middot; Gopeng exit</p>
+    </div>
+   </div>
+  </section>
+
+  <section class="reviews" aria-labelledby="rv-title">
+   <div class="rv-panel">
+    <div class="rv-head">
+     <p class="rv-tag">Guest testimonials</p>
+     <h2 id="rv-title">What guests mention most in their reviews</h2>
+    </div>
+    <!-- Scores as listed on each site: Google Maps 1 Dec 2026, the others 30 Nov 2026. Check and update before launch. Logos are each site's own mark. -->
+    <ul class="rv-rates" aria-label="Guest ratings on review sites">
+      <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Grand+Kampar+Hotel" target="_blank" rel="noopener"><img src="logos/google.png" alt="" width="48" height="48"><span><span class="rv-rate"><b>4.0</b>/5</span><span class="rv-src"><span>Google</span>2,046 reviews</span></span></a></li>
+      <li><a href="https://www.trip.com/hotels/kampar-hotel-detail-699030/grand-kampar-hotel/review.html" target="_blank" rel="noopener"><img src="logos/trip.png" alt="" width="48" height="48"><span><span class="rv-rate"><b>8.7</b>/10</span><span class="rv-src"><span>Trip.com</span>368 reviews</span></span></a></li>
+      <li><a href="https://traveloka.com/en-sg/hotel/malaysia/grand-kampar-hotel-2000000196157" target="_blank" rel="noopener"><img src="logos/traveloka.png" alt="" width="48" height="48"><span><span class="rv-rate"><b>8.5</b>/10</span><span class="rv-src"><span>Traveloka</span>310 reviews</span></span></a></li>
+      <li><a href="https://www.hotels.com/ho554029/grand-kampar-hotel-kampar-malaysia/" target="_blank" rel="noopener"><img src="logos/hotels.png" alt="" width="48" height="48"><span><span class="rv-rate"><b>8.0</b>/10</span><span class="rv-src"><span>Hotels.com</span>226 reviews</span></span></a></li>
+    </ul>
+    <p class="rv-asof">Scores as shown on each site, December 2026.</p>
+    <!-- Themes summarised in our own words from Trip.com guest reviews (30 Nov 2026); no review text or guest names are copied. Round photos are the hotel's own, one per theme. -->
+    <div class="rv-frame">
+     <div class="rv-side">
+      <span class="rv-q" aria-hidden="true">&ldquo;</span>
+
+      <div class="rv-nav">
+       <button class="rv-arrow rv-prev" type="button" aria-label="Previous"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" style="transform:rotate(180deg)"><path d="M2.5 8h11M9.5 4 13.5 8l-4 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+       <span class="rv-bar" aria-hidden="true"><i></i></span>
+       <button class="rv-arrow rv-next" type="button" aria-label="Next"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4 13.5 8l-4 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+     </div>
+     <ul class="rv-track" tabindex="0" aria-label="What guests mention">
+        <li class="rv"><div class="rv-bub"><blockquote>Guests talk about how big the rooms are, with comfortable beds and room to spread out, even in the standard twins.</blockquote><p class="rv-fig"><b>Trip.com</b> &middot; 64 reviews tagged "Large rooms"</p></div><div class="rv-who"><img src="slides/09.jpg" alt="" width="44" height="44" loading="lazy"><span><h3>Spacious rooms</h3><span class="rv-name">What guests mention</span></span></div></li>
+        <li class="rv"><div class="rv-bub"><blockquote>Shops, cafes and food are a short walk away, which guests say makes the stay easy.</blockquote><p class="rv-fig"><b>Trip.com</b> &middot; Location rated 9.1 / 10</p></div><div class="rv-who"><img src="slides/02.jpg" alt="" width="44" height="44" loading="lazy"><span><h3>In the heart of Kampar</h3><span class="rv-name">What guests mention</span></span></div></li>
+        <li class="rv"><div class="rv-bub"><blockquote>The reception team comes up again and again as friendly and quick to help.</blockquote><p class="rv-fig"><b>Trip.com</b> &middot; Service rated 8.8 / 10</p></div><div class="rv-who"><img src="slides/06.jpg" alt="" width="44" height="44" loading="lazy"><span><h3>A welcoming front desk</h3><span class="rv-name">What guests mention</span></span></div></li>
+        <li class="rv"><div class="rv-bub"><blockquote>Plenty of parking on site is a plus that many guests point out.</blockquote><p class="rv-fig"><b>Trip.com</b> &middot; Mentioned often in recent reviews</p></div><div class="rv-who"><img src="slides/03.jpg" alt="" width="44" height="44" loading="lazy"><span><h3>Easy, free parking</h3><span class="rv-name">What guests mention</span></span></div></li>
+        <li class="rv"><div class="rv-bub"><blockquote>The breakfast buffet is praised for its variety and taste.</blockquote><p class="rv-fig"><b>Trip.com</b> &middot; 10 reviews tagged "Tasty food"</p></div><div class="rv-who"><img src="slides/12.jpg" alt="" width="44" height="44" loading="lazy"><span><h3>Breakfast with plenty of choice</h3><span class="rv-name">What guests mention</span></span></div></li>
+        <li class="rv"><div class="rv-bub"><blockquote>Guests like swimming in the clean rooftop pool after a day out.</blockquote><p class="rv-fig"><b>Trip.com</b> &middot; 10 reviews tagged "Great swimming pool"</p></div><div class="rv-who"><img src="slides/01.jpg" alt="" width="44" height="44" loading="lazy"><span><h3>The rooftop pool</h3><span class="rv-name">What guests mention</span></span></div></li>
+        <li class="rv"><div class="rv-bub"><blockquote>Many guests describe their room and bathroom as clean and well kept.</blockquote><p class="rv-fig"><b>Trip.com</b> &middot; Cleanliness rated 8.8 / 10</p></div><div class="rv-who"><img src="slides/08.jpg" alt="" width="44" height="44" loading="lazy"><span><h3>Clean rooms and bathrooms</h3><span class="rv-name">What guests mention</span></span></div></li>
+        <li class="rv"><div class="rv-bub"><blockquote>Families mention facilities for children and space for everyone.</blockquote><p class="rv-fig"><b>Trip.com</b> &middot; 15 reviews tagged "Has facilities for children"</p></div><div class="rv-who"><img src="slides/04.jpg" alt="" width="44" height="44" loading="lazy"><span><h3>Good for families</h3><span class="rv-name">What guests mention</span></span></div></li>
+     </ul>
+    </div>
+   </div>
+  </section>
+
+  <section class="loc" aria-labelledby="loc-title">
+   <!-- FAQ and location. Every answer comes from grandkamparhotel.com.my (/rooms/, /the-hotel/, /facilities/); the site has no FAQ page. -->
+   <figure class="loc-ban"><img src="slides/reception.jpg" alt="" width="1333" height="2000" loading="lazy"><div class="loc-ban-t"><p class="loc-ban-k">Grand Kampar Hotel</p><h2 id="loc-title">FAQ &amp; Location</h2></div></figure>
+   <div class="loc-pair">
+    <div class="faq">
+     <p class="loc-k">FAQ</p>
+     <h3>Good to know</h3>
+     <details name="faq" open><summary>What are the check-in and check-out times?</summary><p>Check-in is from 3:00 pm and check-out is by 12:00 noon. The front desk is open 24 hours.</p></details>
+     <details name="faq"><summary>Is there parking at the hotel?</summary><p>Yes, limited free parking is available. In the council&rsquo;s designated bays, get a parking ticket from Majlis Daerah Kampar or pay with the park@Perak app.</p></details>
+     <details name="faq"><summary>Is Wi-Fi provided, and is it free?</summary><p>Yes. Wi-Fi is free in every room.</p></details>
+     <details name="faq"><summary>Is there a swimming pool?</summary><p>Yes, the hotel has an outdoor swimming pool.</p></details>
+     <details name="faq"><summary>What is the cancellation policy?</summary><p>In normal season, cancelling within 7 days of arrival is charged 50%, and within 3 days in full. At weekends and in peak season, it is 50% within 14 days and in full within 7 days.</p></details>
+     <details name="faq"><summary>How can I pay?</summary><p>In Malaysian ringgit or by major credit card. Rates are subject to service tax and a local charge of RM3 per room, per night.</p></details>
+     <details name="faq"><summary>Can the hotel arrange transport?</summary><p>Shuttle services are available on request. Ask the front desk when you book or before you arrive.</p></details>
+     <details name="faq"><summary>Can I add an extra bed?</summary><p>Yes. An extra bed is RM85 a night, or RM80 in the Family Suite.</p></details>
+     <details name="faq"><summary>Are the rooms non-smoking?</summary><p>Non-smoking rooms are available. Mention it when you book.</p></details>
+    </div>
+    <div class="loc-info">
+     <p class="loc-k">Getting here</p>
+     <h3 class="x-rise"><span>Your way to Kampar</span></h3>
+     <p class="loc-txt">Find us in Bandar Baru, Kampar. Both route links take you straight to the hotel&rsquo;s door.</p>
+     <p class="loc-addr"><span id="loc-addr">2188, Jalan Timah, Bandar Baru, 31900 Kampar, Perak, Malaysia</span><button class="loc-copy" type="button" aria-live="polite">Copy address</button></p>
+     <div class="loc-map"><iframe src="https://www.google.com/maps?q=Grand+Kampar+Hotel,+Jalan+Timah,+Bandar+Baru,+31900+Kampar,+Perak&amp;output=embed" title="Map of Grand Kampar Hotel in Kampar, Perak" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+     <div class="loc-go">
+      <a class="loc-dir" href="https://www.google.com/maps/dir/?api=1&amp;destination=Grand+Kampar+Hotel,+Jalan+Timah,+Kampar,+Perak" target="_blank" rel="noopener">Get directions</a>
+      <a class="loc-waze" href="https://waze.com/ul?q=Grand%20Kampar%20Hotel%20Kampar&amp;navigate=yes" target="_blank" rel="noopener">Open in Waze</a>
+     </div>
+     <p class="loc-call"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 3.5h3.2l1.6 4.2-2.2 1.5a11 11 0 0 0 7.2 7.2l1.5-2.2 4.2 1.6V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z"/></svg></i><span><b>For reservations</b><a href="tel:+6054662111">+60 5-466 2111</a></span></p>
+    </div>
+   </div>
+   <script is:inline type="application/ld+json">
+   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+    {"@type":"Question","name":"What are the check-in and check-out times?","acceptedAnswer":{"@type":"Answer","text":"Check-in is from 3:00 pm and check-out is by 12:00 noon. The front desk is open 24 hours."}},
+    {"@type":"Question","name":"Is Wi-Fi provided, and is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Wi-Fi is free in every room."}},
+    {"@type":"Question","name":"Is there a swimming pool?","acceptedAnswer":{"@type":"Answer","text":"Yes, the hotel has an outdoor swimming pool."}},
+    {"@type":"Question","name":"Is there parking at the hotel?","acceptedAnswer":{"@type":"Answer","text":"Yes, limited free parking is available. In the council's designated bays, get a parking ticket from Majlis Daerah Kampar or pay with the park@Perak app."}},
+    {"@type":"Question","name":"Can the hotel arrange transport?","acceptedAnswer":{"@type":"Answer","text":"Shuttle services are available on request. Ask the front desk when you book or before you arrive."}},
+    {"@type":"Question","name":"What is the cancellation policy?","acceptedAnswer":{"@type":"Answer","text":"In normal season, cancelling within 7 days of arrival is charged 50%, and within 3 days in full. At weekends and in peak season, it is 50% within 14 days and in full within 7 days."}},
+    {"@type":"Question","name":"Can I add an extra bed?","acceptedAnswer":{"@type":"Answer","text":"Yes. An extra bed is RM85 a night, or RM80 in the Family Suite."}},
+    {"@type":"Question","name":"How can I pay?","acceptedAnswer":{"@type":"Answer","text":"In Malaysian ringgit or by major credit card. Rates are subject to service tax and a local charge of RM3 per room, per night."}},
+    {"@type":"Question","name":"Are the rooms non-smoking?","acceptedAnswer":{"@type":"Answer","text":"Non-smoking rooms are available. Mention it when you book."}}]}
+   </script>
+   <script is:inline>
+   document.querySelector(".loc-copy").onclick=e=>{
+    const b=e.currentTarget,a=document.getElementById("loc-addr"),done=()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy address",2000)};
+    // Embedded frames (like the artifact viewer) can refuse the Clipboard API, so fall back to selecting the text and the old copy command
+    navigator.clipboard.writeText(a.textContent).then(done,()=>{getSelection().selectAllChildren(a);if(document.execCommand("copy"))done()});
+   };
+   </script>
+  </section>
+</main>
+<Footer home>
+    <p class="ft-credit">Explore photos via Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Tin_mining_Museum_Kinta,_Malaysia.jpg">LokHK99</a>, <a href="https://commons.wikimedia.org/wiki/File:Gua_Tempurung_-_panoramio.jpg">andre oortgijs</a>, <a href="https://commons.wikimedia.org/wiki/File:Gaharu_Tea_Valley_Gopeng.jpg">SybilatGaharuTeaValley</a>, <a href="https://commons.wikimedia.org/wiki/File:Ipoh_Railway_Station_by_Fairus_Khafiz_Photo.jpg">Fairuskhafiz</a>, <a href="https://commons.wikimedia.org/wiki/File:Cameron_Highlands_Tea_Plantation_2012.JPG">Bjørn Christian Tørrissen</a>, <a href="https://commons.wikimedia.org/wiki/File:Heritage_House,_Gopeng_%E6%87%90%E5%8F%A4%E6%A5%BC_-_panoramio.jpg">Tony Ng</a>, <a href="https://commons.wikimedia.org/wiki/File:Kampar,_Perak_(6066584403).jpg">Marufish</a> (CC BY / CC BY-SA). Places: Majlis Daerah Kampar fun map, 2023.</p>
+</Footer>
+
+<nav class="sticky" aria-label="Quick actions">
+  <a href="#booking">Book</a>
+  <!-- WhatsApp number MISSING: replace # with https://wa.me/<number> -->
+  <a href="#">WhatsApp</a>
+  <a href="tel:+6054662111">Call</a>
+</nav>
+<p class="note">Preview only. Your live homepage is unchanged.</p>
+
+<script is:inline>
+// split the big name into letters for the staggered rise; screen readers still read the h1 text
+let i=0;document.querySelectorAll('.name .ln').forEach(ln=>{
+  const t=ln.firstChild;const frag=document.createDocumentFragment();
+  for(const c of t.textContent){const s=document.createElement('span');s.className='ch';s.style.setProperty('--i',i++);s.setAttribute('aria-hidden','true');s.textContent=c;frag.append(s)}
+  ln.replaceChild(frag,t);
+});
+document.querySelector('.name').setAttribute('aria-label','Grand Kampar Hotel');
+
+
+// Mobile date panel
+const form=document.getElementById('booking-form'),open=document.querySelector('.select-dates');
+const setDates=o=>{form.classList.toggle('open',o);open.setAttribute('aria-expanded',o);if(o)form.querySelector('input').focus();else open.focus()};
+open.onclick=()=>setDates(true);
+document.querySelector('.close-dates').onclick=()=>setDates(false);
+// ---- Booking bar
+const panels=[...form.querySelectorAll('.bk-guests,.bk-dates')];
+const setPanel=(bk,o)=>{panels.forEach(p=>{const on=p===bk&&o;p.classList.toggle('open',on);p.querySelector('.bk-btn').setAttribute('aria-expanded',on)});if(o&&bk.classList.contains('bk-dates'))drawCal()};
+panels.forEach(p=>p.querySelector('.bk-btn').onclick=()=>setPanel(p,!p.classList.contains('open')));
+form.querySelectorAll('.pop-close').forEach(b=>b.onclick=()=>{const p=b.closest('.bk');setPanel(p,false);p.querySelector('.bk-btn').focus()});
+document.addEventListener('click',e=>{if(!e.target.closest('.bk-guests,.bk-dates'))panels.forEach(p=>setPanel(p,false))});
+document.addEventListener('keydown',e=>{const o=form.querySelector('.bk.open');if(e.key==='Escape'&&o){setPanel(o,false);o.querySelector('.bk-btn').focus()}});
+// rooms
+// rooms: shows 'NO. OF ROOMS' until chosen; sends 1 if never touched
+const rooms=form.querySelector('#bk-rooms'),rUp=form.querySelector('.r-up'),rDown=form.querySelector('.r-down');
+const syncRooms=()=>{const v=+rooms.value||0;rUp.disabled=v>=9;rDown.disabled=v<=1};
+rUp.onclick=()=>{rooms.value=Math.min(9,(+rooms.value||0)+1);syncRooms()};rDown.onclick=()=>{rooms.value=Math.max(1,+rooms.value-1);syncRooms()};syncRooms();
+form.addEventListener('submit',()=>{if(!rooms.value)rooms.value='1'});
+// guests
+const gp=form.querySelector('.bk-guests'),gSum=gp.querySelector('.guests-sum');
+const plural=(n,a,b)=>n+' '+(n===1?a:b);
+const syncGuests=()=>{const [a,c]=[...gp.querySelectorAll('.step input')].map(i=>+i.value);gSum.textContent=plural(a,'Adult','Adults')+', '+plural(c,'Child','Children');
+  gp.querySelectorAll('.step').forEach(st=>{const v=+st.querySelector('input').value;st.querySelector('.minus').disabled=v<=+st.dataset.min;st.querySelector('.plus').disabled=v>=+st.dataset.max})};
+gp.querySelectorAll('.step').forEach(st=>st.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=st.querySelector('input');i.value=Math.min(+st.dataset.max,Math.max(+st.dataset.min,+i.value+(b.classList.contains('plus')?1:-1)));syncGuests()}));
+syncGuests();
+// dates: two-month range calendar (local dates, never UTC, so Malaysia's +8 never shifts a day)
+const dp=form.querySelector('.bk-dates'),months=dp.querySelector('.cal-months'),hint=dp.querySelector('.cal-hint'),dSum=dp.querySelector('.dates-sum');
+const ci=form.querySelector('[name=checkin]'),co=form.querySelector('[name=checkout]');
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=new Date();today.setHours(0,0,0,0);
+let start=null,end=null,view=new Date(today.getFullYear(),today.getMonth(),1);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt=d=>d.getDate()+' '+MON[d.getMonth()];
+const sync=()=>{ci.value=start?ymd(start):'';co.value=end?ymd(end):'';
+  dSum.textContent=start&&end?fmt(start)+' – '+fmt(end)+' '+end.getFullYear():start?fmt(start)+' – Check out':'Check in / Check out';
+  hint.textContent=start&&!end?'Now choose your check-out date':''};
+function drawCal(){
+  months.innerHTML='';
+  dp.querySelector('.cal-prev').disabled=view<=new Date(today.getFullYear(),today.getMonth(),1);
+  for(let k=0;k<2;k++){
+    const m=new Date(view.getFullYear(),view.getMonth()+k,1),box=document.createElement('div');
+    box.innerHTML='<p class="cal-title">'+m.toLocaleString('en-GB',{month:'long'})+' '+m.getFullYear()+'</p>';
+    const g=document.createElement('div');g.className='cal-grid';
+    ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d=>g.insertAdjacentHTML('beforeend','<span class="cal-dow" aria-hidden="true">'+d+'</span>'));
+    for(let i=0;i<m.getDay();i++)g.append(document.createElement('span'));
+    const days=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+    for(let d=1;d<=days;d++){
+      const dt=new Date(m.getFullYear(),m.getMonth(),d),b=document.createElement('button');
+      b.type='button';b.className='cal-day';b.textContent=d;b.disabled=dt<today;
+      b.setAttribute('aria-label',dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+      const t=+dt;if(start&&t===+start)b.classList.add('start');if(end&&t===+end)b.classList.add('end');if(start&&end&&t>+start&&t<+end)b.classList.add('in');
+      b.setAttribute('aria-pressed',b.classList.contains('start')||b.classList.contains('end'));
+      b.onclick=()=>{if(!start||end||dt<=start){start=dt;end=null}else end=dt;sync();
+        if(start&&end){setPanel(dp,false);dp.querySelector('.bk-btn').focus({preventScroll:true})}else drawCal()};
+      g.append(b)}
+    box.append(g);months.append(box)}}
+dp.querySelector('.cal-prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);drawCal()};
+dp.querySelector('.cal-next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);drawCal()};
+// both dates are required before sending to the booking engine
+form.addEventListener('submit',e=>{if(!ci.value||!co.value){e.preventDefault();setPanel(dp,true);hint.textContent=start?'Choose your check-out date to continue':'Choose your check-in and check-out dates to continue'}});
+sync();
+// the strip's reveal clip would also clip its panels, so drop it once the reveal ends
+const bar=document.querySelector('.bar');bar.addEventListener('animationend',e=>{if(e.target===bar)bar.classList.add('done')});
+open.addEventListener('click',()=>bar.classList.add('done'));   // tapped before the reveal ended
+
+const hero=document.querySelector('.hero'),sw=document.querySelector('.sw'),wipe=document.querySelector('.wipe');
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+// one setter for the switch and for the scroll scene below
+const nightImg=document.querySelector('.arch img.night');
+const setNight=window.gkSetNight=(n,photo=true)=>{sw.setAttribute('aria-checked',n);sw.querySelector('span').textContent=n?'By night':'By day';hero.classList.toggle('is-night',n);
+  if(photo){nightImg.style.visibility=n?'visible':'hidden';nightImg.style.opacity=n?1:0}};   // photo=false: the scroll scene is fading the photo itself
+sw.addEventListener('click',()=>{
+  const toNight=sw.getAttribute('aria-checked')==='false';
+  const swap=()=>setNight(toNight);
+  if(still.matches)return swap();
+  wipe.classList.remove('go');void wipe.offsetWidth;wipe.classList.add('go');
+  setTimeout(swap,760);   // the ink band covers the screen at this moment
+});
+// the hero video plays unless the visitor prefers reduced motion; the nav button pauses and resumes it
+{const v=document.querySelector('.arch video'),b=document.querySelector('.vid-sw');
+ if(v&&b){let stopped=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const set=()=>{b.setAttribute('aria-pressed',stopped);b.setAttribute('aria-label',stopped?'Play the video':'Pause the video');b.querySelector('span').textContent=stopped?'Play':'Pause';stopped?v.pause():v.play().catch(()=>{})};
+  b.onclick=()=>{stopped=!stopped;set()};set()}}
+// Breeze: a WebGL copy of the hero photo where the pool ripples (both photos share one framing).
+// It sits over the <img>s and mixes in the night photo as far as the night <img> is shown. No WebGL, or reduced motion: the still photos stay.
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.querySelector('.arch video'))return;
+ const arch=document.querySelector('.arch'),imgs=[...arch.querySelectorAll('img')],night=arch.querySelector('img.night'),day=imgs.find(i=>i!==night);
+ const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');
+ const gl=cv.getContext('webgl',{premultipliedAlpha:false});if(!gl)return;
+ const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o},p=gl.createProgram();
+ gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 uv;void main(){uv=vec2(a.x+1.,1.-a.y)*.5;gl_Position=vec4(a,0.,1.);}'));
+ gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 uv;uniform sampler2D d,n;uniform float t,m;
+  // smooth random noise: irregular like real water, where plain sine waves read as fake stripes
+  float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+    return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}
+  void main(){
+   float deck=.78+(1.-uv.x)*.4583;                                   // the deck's edge, bottom right
+   float w=smoothstep(.595,.625,uv.y)*smoothstep(.035,.05,uv.x)*(1.-smoothstep(-.01,.006,uv.y-deck));
+   float far=clamp((uv.y-.58)*2.4,.25,1.);                           // ripples grow towards the camera
+   vec2 q=vec2(uv.x*22.,uv.y*90./(far*.8+.2));                       // wide, flat ripples, tighter towards the far edge
+   vec2 o=w*far*vec2(vn(q+vec2(t*.35,t*.12))+.6*vn(q*2.1-vec2(t*.22,t*.3))-.8, vn(q*1.3+vec2(-t*.18,t*.25))-.5)*vec2(.0016,.0007);
+   vec2 s=uv+o;gl_FragColor=mix(texture2D(d,s),texture2D(n,s),m);}`));
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return;gl.useProgram(p);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const al=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+ const U=k=>gl.getUniformLocation(p,k);gl.uniform1i(U('d'),0);gl.uniform1i(U('n'),1);
+ const tex=(img,unit)=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+   [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)};
+ const ready=i=>i.complete&&i.naturalWidth?Promise.resolve():new Promise((r,x)=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',x,{once:true})});
+ Promise.all(imgs.map(ready)).then(()=>{
+   try{tex(day,0);tex(night,1)}catch(e){return}                      // a blocked (cross-origin) photo: keep the still ones
+   night.after(cv);
+   const size=()=>{const r=Math.min(devicePixelRatio,1.5);cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r);gl.viewport(0,0,cv.width,cv.height)};
+   size();addEventListener('resize',size);
+   let on=true;new IntersectionObserver(e=>{on=e[0].isIntersecting}).observe(arch);   // rest while the hero is off screen
+   const cs=getComputedStyle(night),frame=now=>{requestAnimationFrame(frame);if(!on||document.hidden)return;
+     gl.uniform1f(U('t'),now/1000);gl.uniform1f(U('m'),cs.visibility==='hidden'?0:+cs.opacity);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+   requestAnimationFrame(frame)}).catch(()=>{});
+})();
+// Welcome gallery: the 5 photos drawn at random from the hero set; a random one leads each visit, arrows and thumbnails step through
+{const five=['slides/03.jpg','slides/04.jpg','slides/05.jpg','slides/10.jpg','slides/14.jpg'],ALT={'slides/03.jpg':'Hotel building with balconies against a cloudy sky','slides/04.jpg':'Pool and courtyard below the hotel\'s cream façade','slides/05.jpg':'Brass bell on the reception counter','slides/10.jpg':'Restaurant dining room set for service','slides/14.jpg':'Buffet dishes served on banana leaves'},alt=s=>ALT[s];
+ const img=document.getElementById('g-img'),thumbs=document.querySelector('.g-thumbs');let g=Math.floor(Math.random()*5);
+ thumbs.innerHTML=five.map((s,i)=>'<li><button type="button" aria-label="Show photo '+(i+1)+' of 5: '+alt(s).replace(/"/g,'&quot;')+'"><img src="'+s+'" alt="" loading="lazy"></button></li>').join('');
+ const btns=[...thumbs.querySelectorAll('button')];
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches,box=img.parentNode,pick=a=>a[Math.floor(Math.random()*a.length)];
+ const drift=el=>{el.classList.remove('drift');el.style.transformOrigin=pick(['20% 30%','80% 30%','50% 70%','30% 80%','70% 60%']);void el.offsetWidth;el.classList.add('drift')};
+ const show=i=>{g=(i+5)%5;btns.forEach((b,k)=>b.setAttribute('aria-current',k===g));
+   if(still){img.style.opacity=0;setTimeout(()=>{img.src=five[g];img.alt=alt(five[g]);img.style.opacity=1},150);return}
+   box.querySelectorAll('.g-new').forEach(n=>n.remove());   // a click mid-wipe: drop the unfinished one
+   const n=img.cloneNode();n.removeAttribute('id');n.className='g-new';n.alt='';n.src=five[g];box.append(n);
+   const from=pick(['inset(100% 0 0 0)','inset(0 100% 0 0)','inset(0 0 0 100%)','inset(0 0 100% 0)','circle(0% at 50% 60%)']);
+   n.animate([{clipPath:from,transform:'scale(1.12)'},{clipPath:from.startsWith('circle')?'circle(75% at 50% 60%)':'inset(0 0 0 0)',transform:'scale(1)'}],
+     {duration:1100,easing:'cubic-bezier(.65,0,.35,1)'}).finished.then(()=>{img.src=five[g];img.alt=alt(five[g]);drift(img);n.remove()},()=>{})};
+ // steps on by itself; hover, focus or the photo off screen pause it, using the controls stops it
+ let auto=!still,seen=false,held=false;const gal=document.querySelector('.gallery');
+ new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe(gal);
+ gal.addEventListener('pointerenter',()=>held=true);gal.addEventListener('pointerleave',()=>held=false);
+ gal.addEventListener('focusin',()=>held=true);gal.addEventListener('focusout',()=>held=false);
+ setInterval(()=>{if(auto&&seen&&!held&&!document.hidden)show(g+1)},5000);
+ const user=k=>()=>{auto=false;show(k())};
+ btns.forEach((b,k)=>b.onclick=user(()=>k));
+ document.querySelector('.g-prev').onclick=user(()=>g-1);document.querySelector('.g-next').onclick=user(()=>g+1);
+ img.src=five[g];img.alt=alt(five[g]);btns.forEach((b,k)=>b.setAttribute('aria-current',k===g));if(!still)drift(img)}
+// About Kampar: Read more / Read less
+{const more=document.getElementById('about-more'),btn=document.querySelector('.read-more');
+ btn.onclick=()=>{const o=more.hidden;more.hidden=!o;btn.querySelector('.rm-txt').textContent=o?'Read less':'Read more';btn.setAttribute('aria-expanded',o)}}
+// Live Kampar weather (Open-Meteo, free, no key); the row stays hidden if the service fails
+fetch('https://api.open-meteo.com/v1/forecast?latitude=4.31&longitude=101.15&current=temperature_2m,weather_code&timezone=Asia%2FKuala_Lumpur')
+  .then(r=>r.ok?r.json():Promise.reject()).then(d=>{const c=d.current.weather_code,t=Math.round(d.current.temperature_2m);
+    const desc=c===0?'Clear':c<=3?'Partly cloudy':c<=48?'Foggy':c<=57?'Drizzle':c<=67?'Rain':c<=82?'Showers':c>=95?'Thunderstorm':'Cloudy';
+    document.getElementById('w-temp').textContent=t+'°C';document.getElementById('w-desc').textContent=desc;document.getElementById('weather').hidden=false}).catch(()=>{});
+
+// Rooms & Suites slider: --p is each photo's place in the queue. Forward: the next card grows over the old photo, which then rejoins the end.
+// Back: the previous photo waits underneath while the current one shrinks into the first card.
+{const box=document.querySelector('.rooms'),ph=[...box.querySelectorAll('.rs')],tx=[...box.querySelectorAll('.rs-text')],n=ph.length,
+  bar=box.querySelector('.rs-bar i'),num=box.querySelector('.rs-num'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+ let a=0,timer,settle=null;
+ const pos=i=>(i-a+n)%n,
+  place=(el,p)=>{el.style.setProperty('--p',p);el.classList.toggle('on',p===0)},
+  still=(el,c,f)=>{el.classList.add(c);f();el.offsetWidth;el.classList.remove(c)},   // change without animating
+  label=()=>{bar.style.width=(a+1)/n*100+'%';num.textContent='0'+(a+1)},
+  show=(k,dir)=>{k=(k+n)%n;if(k===a)return;if(settle){clearTimeout(timer);settle()}
+   const was=ph.map((_,i)=>pos(i)),old=a;a=k;
+   ph.forEach((el,i)=>{const p=pos(i);
+    if(dir>0&&i===old)el.classList.add('under');
+    else if(dir<0&&i===a)still(el,'snap',()=>{el.classList.add('under');place(el,0)});
+    else if(dir>0&&p>was[i])still(el,'cut',()=>place(el,p));
+    else place(el,p)});
+   settle=()=>{settle=null;if(dir>0)still(ph[old],'cut',()=>{ph[old].classList.remove('under');place(ph[old],pos(old))});else ph[a].classList.remove('under')};
+   if(calm.matches)settle();else timer=setTimeout(settle,950);
+   tx.forEach((t,i)=>t.classList.toggle('on',i===a));label()};
+ ph.forEach((el,i)=>el.querySelector('button').onclick=()=>{show(i,1);box.querySelector('.rs-next').focus({preventScroll:true})});   // the clicked card becomes the photo, so focus moves to a control that stays
+ box.querySelector('.rs-prev').onclick=()=>show(a-1,-1);box.querySelector('.rs-next').onclick=()=>show(a+1,1);
+ label()}
+
+// Reviews: speech-bubble cards running off the right edge that glide slowly and endlessly (a hidden copy of the set closes the loop).
+// The glide holds while the pointer or keyboard focus is on it and while the tab is hidden; arrows step one card. Under reduced motion it stays still and the arrows wrap at the ends.
+{const t=document.querySelector('.rv-track'),cards=[...t.children],bar=document.querySelector('.rv-bar i'),frame=document.querySelector('.rv-frame'),
+  glide=!matchMedia('(prefers-reduced-motion: reduce)').matches,SPEED=.03;   // px per ms (~30px/s)
+ const step=()=>cards[1].offsetLeft-cards[0].offsetLeft,set=()=>step()*cards.length;   // set = width of one full run of cards
+ if(glide){t.classList.add('gliding');t.append(...cards.map(c=>{const x=c.cloneNode(true);x.setAttribute('aria-hidden','true');x.inert=true;return x}))}
+ let pos=0,hold=false,busy=0,last=0;
+ const read=()=>{if(glide){const w=100/cards.length*2;bar.style.width=w+'%';bar.style.left=pos/set()*(100-w)+'%'}
+   else{bar.style.width=Math.min(100,t.clientWidth/t.scrollWidth*100)+'%';bar.style.left=t.scrollLeft/t.scrollWidth*100+'%'}},
+  move=d=>{if(!glide){const m=t.scrollWidth-t.clientWidth;t.scrollTo({left:d>0&&t.scrollLeft>=m-4?0:d<0&&t.scrollLeft<=4?m:t.scrollLeft+d*step()});return}
+   let to=(Math.round(pos/step())+d)*step();if(to<0){pos+=set();t.scrollLeft=pos;to+=set()}   // stepping back past the first card: jump to the copy first
+   busy=performance.now()+700;t.scrollTo({left:to,behavior:'smooth'})},
+  tick=now=>{const dt=Math.min(64,now-(last||now));last=now;
+   if(!hold&&!document.hidden&&now>busy){pos+=dt*SPEED;if(pos>=set())pos-=set();t.scrollLeft=pos;read()}
+   requestAnimationFrame(tick)};
+ document.querySelector('.rv-prev').onclick=()=>move(-1);document.querySelector('.rv-next').onclick=()=>move(1);
+ t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}});
+ ['pointerenter','focusin'].forEach(ev=>frame.addEventListener(ev,()=>hold=true));['pointerleave','focusout'].forEach(ev=>frame.addEventListener(ev,()=>hold=false));
+ // a swipe, wheel or arrow moved it: carry on from there (and fold back onto the first set)
+ t.addEventListener('scroll',()=>{if(glide&&Math.abs(t.scrollLeft-pos)>1.5){pos=t.scrollLeft;if(pos>=set()&&now()>busy){pos-=set();t.scrollLeft=pos}}read()},{passive:true});
+ const now=()=>performance.now();
+ addEventListener('resize',read);read();if(glide)requestAnimationFrame(tick)}
+// phones: the quick bar's Book opens the booking fields
+document.querySelector('.sticky a[href="#booking"]').onclick=e=>{e.preventDefault();bar.classList.add('done');setDates(true)};
+</script>
+<script is:inline src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script is:inline src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script is:inline src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script is:inline>
+// Route map: choosing a stop zooms the map onto it (GSAP tweens the SVG viewBox), slides the map into the left half
+// and opens that place's card on the right. Facts match the place stories above.
+// shortcut: without GSAP (CDN down) the stops stay plain map labels, upgrade by bundling GSAP locally.
+(()=>{const G=window.gsap,xr=document.querySelector('.xr');if(!G||!xr)return;
+ const svg=xr.querySelector('svg'),card=xr.querySelector('.xr-card'),txt=xr.querySelectorAll('.xr-l,.xr-r,.xr-hint'),
+  T=matchMedia('(prefers-reduced-motion:reduce)').matches?0:1,wide=matchMedia('(min-width:1024px)'),
+  q=s=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s);
+ const P={
+  ipoh:{img:'w-ipoh.jpg',alt:'The white domes of Ipoh Railway Station',k:'Day trip · 30 km',h:'Ipoh',map:'Ipoh Old Town',
+   d:'Perak’s capital grew rich on Kinta Valley tin: heritage streets, old miners’ clubs and its own white coffee.',
+   do:[['Concubine Lane','Concubine Lane Ipoh'],['Han Chin Pet Soo','Han Chin Pet Soo Ipoh'],['Ernest Zacharevic murals','Ernest Zacharevic murals Ipoh'],['Ipoh Railway Station','Ipoh Railway Station']]},
+  gopeng:{img:'m-gopeng.jpg',alt:'A restored heritage shophouse in Gopeng',k:'Gopeng · 19 km',h:'Gopeng',map:'Gopeng Perak',
+   d:'A nineteenth-century tin town, older than Ipoh. Paip Besar, the “huge pipes”, once carried hill water to its mines.',
+   do:[['Muzium Gopeng','Muzium Gopeng'],['Hawker stalls at Pasar Baru Gopeng','Pasar Baru Gopeng'],['White water rafting','White water rafting Gopeng']]},
+  gaharu:{img:'w-gaharu.jpg',alt:'The stone gate of Gaharu Tea Valley',k:'Gopeng · 22 km',h:'Gaharu Tea Valley',map:'Gaharu Tea Valley Gopeng',
+   d:'An organic agarwood tea plantation, started with 200 seedlings in 1992 and open to visitors since 2012.',
+   do:[['HOGA Time Tunnel'],['Agarwood Gallery'],['HOGA Deli and gaharu tea']]},
+  cave:{img:'w-cave.jpg',alt:'Lit limestone formations inside Gua Tempurung',k:'Gopeng · 15 km',h:'Gua Tempurung',map:'Gua Tempurung Gopeng',
+   d:'One of the longest limestone caves in Peninsular Malaysia, in rock 250 to 400 million years old.',
+   do:[['Golden Flowstone walk, about 40 min'],['Wet river tours, up to about 3.5 h'],['Hawker stalls at Pasar Baru Gopeng','Pasar Baru Gopeng']]},
+  cameron:{img:'w-cameron.jpg',alt:'Tea estates across the hills of Cameron Highlands',k:'Day trip · 80 km',h:'Cameron Highlands',map:'Cameron Highlands Tanah Rata',
+   d:'A British hill station with tea on its slopes since the 1920s. BOH grows about 70% of Malaysia’s tea here.',
+   do:[['BOH Sungei Palas Tea Centre','BOH Sungei Palas Tea Centre'],['Mossy Forest','Mossy Forest Cameron Highlands'],['Tanah Rata trails','Tanah Rata'],['Strawberry farms','Strawberry farm Cameron Highlands']]},
+  museum:{img:'w-museum.jpg',alt:'A preserved tin dredge in the Kinta Valley',k:'Kampar · 200 m',h:'Tin Mining Museum',map:'Muzium Perlombongan Bijih Timah Kinta Kampar',
+   d:'How tin built Kampar, a short walk from the lobby. Check opening hours before you go.',
+   do:[['Gravel pumps in the outdoor yard'],['Palong models and gravel-pit dioramas'],['Tin Mining Festival, held since 2015']]},
+  town:{img:'m-town.jpg',alt:'Shophouses along a street in Kampar',k:'Kampar · 3.5 km',h:'Kampar old town',map:'Kampar Old Town Perak',
+   d:'Prewar heritage shophouses in the tin town founded in 1887, and the three dishes Kampar is known for.',
+   do:[['Curry chicken bread','Curry chicken bread Kampar'],['Kampar chicken biscuits','Kampar chicken biscuit'],['Kampar fishball noodles','Fishball noodles Kampar']]}};
+ const stops=[...xr.querySelectorAll('.xr-stop[data-k]')];let cur=null;
+ const fill=k=>{const p=P[k];card.innerHTML=`<button class="xr-x" type="button" ><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8h-11M6.5 4 2.5 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to map</button><figure><img src="explore/${p.img}" alt="${p.alt}" width="960" height="600"></figure><div class="xa-k">${p.k}</div><h3 tabindex="-1">${p.h}</h3><p class="xr-d">${p.d}</p><ul>${p.do.map(([t,m])=>`<li><a href="${q(m||p.map)}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul><div class="xr-card-go"><a href="${q(p.map)}" target="_blank" rel="noopener">Open in Google Maps</a></div>`;card.querySelectorAll('button').forEach(b=>b.onclick=close)};
+ const box=g=>{const m=svg.getScreenCTM().inverse(),r=g.getBoundingClientRect(),a=new DOMPoint(r.left,r.top).matrixTransform(m),b=new DOMPoint(r.right,r.bottom).matrixTransform(m),x=(a.x+b.x)/2,y=(a.y+b.y)/2;return`${x-200} ${y-200} 400 400`};   // 1.6x, centred on the dot and its label together so the label never gets cut
+ // centre of the left half, measured from where the map sits untranslated
+ const shift=()=>{if(!wide.matches)return 0;const r=xr.getBoundingClientRect(),s=svg.getBoundingClientRect();return r.left+r.width*.27-(s.left+s.width/2-G.getProperty(svg,'x'))};
+ const stagger=()=>G.fromTo(card.children,{autoAlpha:0,y:18},{autoAlpha:1,y:0,duration:.7*T,stagger:.07*T,ease:'power3.out'});
+ const show=g=>{const k=g.dataset.k;if(k===cur)return;const first=!cur;cur=k;stops.forEach(s=>s.classList.toggle('on',s===g));svg.classList.add('zoom');
+  const tl=G.timeline({defaults:{ease:'power3.inOut'}});
+  if(first)tl.to(txt,{autoAlpha:0,y:-12,duration:.45*T,ease:'power2.out'},0).add(()=>{fill(k);G.set(card,{autoAlpha:1});card.hidden=false;stagger()},.7*T);
+  else tl.to(card.children,{autoAlpha:0,y:-10,duration:.3*T,stagger:.03*T,ease:'power2.in'},0).add(()=>{fill(k);stagger()},.45*T);
+  tl.to(svg,{attr:{viewBox:box(g)},x:shift(),duration:1.2*T},first?.1*T:0)
+   .add(()=>{card.querySelector('h3').focus({preventScroll:true});if(!wide.matches)window.gkLenis?gkLenis.scrollTo(card,{offset:-90}):card.scrollIntoView({behavior:'smooth'})})};
+ function close(){if(!cur)return;const g=xr.querySelector('.xr-stop.on'),kb=card.contains(document.activeElement);cur=null;stops.forEach(s=>s.classList.remove('on'));svg.classList.remove('zoom');
+  G.timeline({defaults:{ease:'power3.inOut'}})
+   .to(card,{autoAlpha:0,x:24,duration:.35*T,ease:'power2.in'}).add(()=>{card.hidden=true;G.set(card,{x:0})})
+   .to(svg,{attr:{viewBox:'0 0 640 640'},x:0,duration:1.1*T},.1*T)
+   .to(txt,{autoAlpha:1,y:0,duration:.6*T,ease:'power2.out'},.8*T)
+   .add(()=>kb&&g&&g.focus({preventScroll:true}))}
+ stops.forEach(g=>{const c=g.querySelector('circle');if(c){const r=c.cloneNode();r.classList.add('xr-ring');g.insertBefore(r,c)}
+  g.setAttribute('role','button');g.tabIndex=0;g.setAttribute('aria-label',P[g.dataset.k].h+': show details');
+  g.addEventListener('click',()=>show(g));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(g)}})});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)close()});
+ addEventListener('resize',()=>{if(cur)G.set(svg,{x:shift()})});
+})();
+</script>
+<script is:inline>
+// Smooth scrolling (Lenis) driven by GSAP's clock, plus a few scroll-linked moments (ScrollTrigger).
+// Skipped entirely for reduced-motion visitors, or if the libraries fail to load: the page then scrolls and shows natively.
+(()=>{
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches||!window.gsap||!window.ScrollTrigger||!window.Lenis)return;
+  gsap.registerPlugin(ScrollTrigger);
+  const lenis=new Lenis({lerp:.09,wheelMultiplier:.9,smoothWheel:true});
+  window.gkLenis=lenis;
+  lenis.on("scroll",ScrollTrigger.update);
+  gsap.ticker.add(t=>lenis.raf(t*1000));
+  gsap.ticker.lagSmoothing(0);
+
+
+  // Hero scroll scene: the hero holds while you scroll. Day dissolves slowly into night (scroll back up for day),
+  // then a circle opens from the centre onto an ivory panel that builds in, and the page carries on into Welcome.
+  {const hero=document.querySelector(".hero"),rv=document.querySelector(".rvl"),sec=document.querySelector(".welcome"),
+         rin=document.createElement("div"),head=document.createElement("div");
+   rin.className="rvl-in";head.className="rvl-head";head.setAttribute("aria-hidden","true");
+   head.append(...rv.children);rin.append(head,sec.querySelector(".welcome-in"));rv.append(rin);
+   rv.removeAttribute("aria-hidden");rv.setAttribute("role","region");rv.setAttribute("aria-labelledby","welcome-title");sec.hidden=true;
+   const rise=()=>Math.max(0,rin.offsetHeight-rv.clientHeight);   // how far the column must slide to show its end
+   document.querySelector(".read-more").addEventListener("click",()=>requestAnimationFrame(()=>ScrollTrigger.refresh()));
+   // the day-to-night fade is gone (the video covers it), so the arch rises on the first scroll
+   const tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:hero,start:"top top",end:"+=280%",pin:true,scrub:true,
+     onUpdate:self=>rv.classList.toggle("on",self.progress>.29)}});
+   tl // an arch (round top, foot on the bottom edge) rises like a doorway until it overflows the screen
+     .fromTo(".rvl",{clipPath:"inset(100% 50% 0% 50% round 999vw 999vw 0 0)"},{clipPath:"inset(-70% -30% 0% -30% round 999vw 999vw 0 0)",duration:.24,ease:"power2.in"},.04)
+     // the panel is already laid out behind the arch; "Welcome" starts writing as the rising arch uncovers it
+     .fromTo(".rvl-cap path",{strokeDashoffset:1},{strokeDashoffset:0,duration:.06,stagger:.03},.16)
+     .fromTo(".rvl-cap path",{fillOpacity:0},{fillOpacity:1,duration:.05,stagger:.03},.2)
+     .fromTo(".rvl-in",{y:0},{y:()=>-rise(),duration:.6},.4);
+   // the column's height changes with the width and with Read more: re-measure the glide, then redraw where we are
+   const glide=tl.getChildren().pop();
+   ScrollTrigger.addEventListener("refresh",()=>{const t=tl.time();glide.invalidate();tl.time(0,true).time(t,true)})}
+
+  // Welcome: photo unveils, then title, tagline, text and details rise in once
+  if(!document.querySelector(".welcome").hidden)gsap.timeline({scrollTrigger:{trigger:".welcome",start:"top 78%",once:true}})
+   .from(".g-main",{clipPath:"inset(12% 12% 12% 12% round 4px)",scale:1.04,duration:1.1,ease:"power3.out"})
+   .from(".g-main img",{scale:1.15,duration:1.4,ease:"power3.out"},0)
+   .from(".welcome .lede, .welcome .about, .facts .fact",{y:28,opacity:0,duration:.8,stagger:.08,ease:"power3.out"},.15)
+   .from(".g-bar",{y:16,opacity:0,duration:.6,ease:"power2.out"},.5);
+  // Dining: the arch opens to the photo as the section scrolls in; pinned, the heading writes itself (pen stroke), then each
+  // restaurant's photo rises as a small card on its own side and grows to fill its half. Card edges come from the half's CSS
+  // (--t --r --b --l), so the scene is rebuilt when the layout switches between phone (halves stacked) and wider.
+  {const sec=document.querySelector(".dining"),op=sec.querySelector(".dn-open"),halves=[...sec.querySelectorAll(".dn-half")],pen=sec.querySelectorAll(".dn-write path");
+   sec.classList.add("dn-live");
+   {const ph=op.querySelector(".dn-ph"),arch=k=>()=>getComputedStyle(op).getPropertyValue(k).trim();
+    gsap.timeline({scrollTrigger:{trigger:sec,start:"top 85%",end:"top top",scrub:true,invalidateOnRefresh:true}})
+     .fromTo(ph,{clipPath:arch("--arch0")},{clipPath:arch("--arch1"),duration:.45,ease:"power2.out"})
+     // explicit start: the browser shortens a symmetric inset() to three values, which .to() would tween as garbage
+     .fromTo(ph,{clipPath:arch("--arch1")},{clipPath:"inset(0% 0% 0% 0% round 0vw 0vw 0vw 0vw)",duration:.35,ease:"power2.inOut",immediateRender:false})
+     .fromTo(ph.querySelector("img"),{scale:1.2},{scale:1,duration:.8,ease:"power2.out"},0)
+     .fromTo(op,{"--tx":0},{"--tx":1,duration:.25},.62)
+     .fromTo(pen,{strokeDashoffset:1},{strokeDashoffset:0,duration:.25,stagger:.007},.45)   // the heading writes as the photo opens out,
+     .fromTo(pen,{fillOpacity:0},{fillOpacity:1,duration:.2,stagger:.003},.55)}             // finishing with it
+   gsap.matchMedia().add({phone:"(max-width:767px)",wide:"(min-width:768px)"},()=>{
+    const tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:sec,start:"top top",end:()=>"+="+innerHeight*1.5,pin:true,scrub:true}});
+    tl.to([sec.querySelector(".dn-head"),sec.querySelector(".dn-top")],{autoAlpha:0,duration:.2},.3);
+    halves.forEach((h,i)=>{const cs=getComputedStyle(h),v=k=>cs.getPropertyValue(k).trim(),card=`inset(${v("--t")} ${v("--r")} ${v("--b")} ${v("--l")} round 14px)`,
+          ph=h.querySelector(".dn-ph"),cap=h.querySelector(".dn-cap"),t=.15+i*.15;
+     tl.fromTo(ph,{clipPath:card,y:innerHeight*.75},{y:0,duration:.3,ease:"power2.out"},t)
+       .fromTo(cap,{autoAlpha:0},{autoAlpha:1,duration:.1},t+.15)
+       .to(cap,{autoAlpha:0,duration:.1},t+.38)
+       .to(ph,{clipPath:"inset(0% 0% 0% 0% round 0px)",duration:.35,ease:"power2.inOut"},t+.38)
+       .fromTo(ph.querySelector("img"),{scale:1.18},{scale:1,duration:.45,ease:"power2.out"},t+.38)
+       .fromTo(h.querySelectorAll(".dn-tx > *"),{autoAlpha:0,y:30},{autoAlpha:1,y:0,duration:.2,stagger:.04,ease:"power2.out"},t+.72)});
+    tl.to({},{duration:.35});   // a beat with both halves showing before the pin lets go
+   });
+  }
+  // Explore: headings rise out of their line; the route draws itself from Ipoh down to town and its stops fade in; the place
+  // panels wipe up into view one after another
+  document.querySelectorAll(".explore .x-rise>span,.loc .x-rise>span").forEach(s=>gsap.from(s,{yPercent:110,duration:1.1,ease:"power4.out",scrollTrigger:{trigger:s.parentNode,start:"top 85%",once:true}}));
+  gsap.timeline({scrollTrigger:{trigger:".xr svg",start:"top 75%",once:true}})
+   .fromTo(".xr-draw",{strokeDashoffset:1},{strokeDashoffset:0,duration:1.8,stagger:.35,ease:"power2.inOut"})
+   .from(".xr-stop",{opacity:0,duration:.6,stagger:.1,ease:"power2.out"},.4)
+   .from(".xr>p,.xr-r",{opacity:0,y:20,duration:.8,stagger:.15,ease:"power3.out"},.2);
+  // Reviews: heading and rating line, then the cards, rise in turn
+  gsap.timeline({scrollTrigger:{trigger:".reviews",start:"top 78%",once:true}})
+   .from(".rv-head > *",{y:24,opacity:0,duration:.7,stagger:.08,ease:"power3.out"})
+   .from(".rv-frame",{y:32,opacity:0,duration:.8,ease:"power3.out"},.25);
+})();
+</script>
+<script is:inline>
+// Menu book: pages are built from MENUS; on wider screens two pages show and each leaf carries two pages (front and back),
+// on phones one page shows and each leaf carries one. A turn rotates the leaf over the spine; the leaf being turned stays on top.
+(()=>{const MENUS={"cafe":{"name":"GK Cafe","kind":"International & Asian","script":"The Menu","hours":"Daily menu · 12 noon – 9:30 pm","sizes":false,"intro":"À la carte specials, signature dishes and set lunches, from international favourites to Malaysian classics.","note":"Prices in RM, inclusive of 6% SST.","pdf":"https://www.grandkamparhotel.com.my/wp-content/uploads/2023/08/Cafe-Menu-2023.pdf","pages":[[["Appetisers",[["Green Garden Salad","9.90"],["Caesar Salad with Grilled Chicken Slice","14.90"]]],["Soups",[["Creamy Mushroom Soup","7.90"],["Creamy Pumpkin Soup","7.90"],["Creamy Chicken Soup","7.90"]]]],[["Snacks",[["GK Golden Chicken Wing","16.90"],["French Fries","6.90"],["Cheesy Potato Wedges","8.90"],["Fried Mantou","5.90"],["GK Satay","15.90"],["GK French Toast","7.90"],["GK Egg Sandwich","8.90"],["GK Tuna Sandwich","8.90"],["GK Club Sandwich","11.90"],["GK Cheese Sandwich","12.90"]]]],[["Asian Delights",[["Lontong Nasi Impit","10.90"],["GK Fried Rice","10.90"],["Nasi Goreng Kampung","10.90"],["Thai Style Fried Rice","10.90"],["Penang Char Kuey Teow","10.90"],["Mee Goreng Mamak","10.90"],["Hot Pot Yee Mee Soup","10.90"]]]],[["Asian Delights",[["Nasi Lemak","13.90"],["Mee Soto","10.90"],["Curry Laksa Lemak","10.90"],["Kampar Curry Mee","10.90"],["Penang Laksa","11.90"],["Penang Prawn Mee","12.90"]]]],[["Western",[["Grilled Chicken Chop","21.90"],["Golden Chicken Chop","21.90"],["Parmigiana Chicken Chop","23.90"],["Fish & Chips","27.90"],["Grilled Fish","27.90"]]]],[["Pasta & Baked Rice",[["Baked Cheese Rice with Chicken","20.90"],["Baked Cheese Rice with Grilled Fish","23.90"],["Grilled Chicken Spaghetti","21.90"],["Spaghetti Carbonara","15.90"],["Spaghetti Aglio Olio","15.90"],["Spaghetti Aglio Olio with Seafood","20.90"],["Spaghetti with Chicken Meatballs","17.90"]]]],[["Shakes & Floats",[["GK Milkshake","8.90"],["Choco Dash","8.90"],["Cola Float Candle","8.90"],["Kampar Dream","8.90"],["Fill Me Up","8.90"],["Pink Fantasy","8.90"],["Vanilla Float","8.90"],["Vanilla Coffee Shake","8.90"],["Peanut Milk Shake","8.90"]]]],[["Desserts",[["Fresh Fruit Platter","7.00"],["Single Scoop Ice-Cream","4.00"],["Double Scoop Ice-Cream","7.50"],["Family Ice-Cream","15.50"],["On The Road","10.90"],["Apple Crumble","8.00"],["Hot Pan Waffle","11.50"]]]],[["Hot Beverages",[["Coffee","6.50"],["Nescafe","6.50"],["Teh Tarik","6.50"],["Teh Tarik Halia","7.50"],["Milo","6.50"],["Tea","6.50"],["Lemon Tea","6.50"],["Honey Lemon","7.00"]]]],[["Freshly Squeezed",[["Fresh Orange Juice","7.50"],["Fresh Apple Juice","7.50"],["Fresh Watermelon Juice","7.50"],["Fresh Carrot Juice","7.50"],["Orange + Apple","9.00"],["Carrot + Milk","9.50"],["Carrot + Orange","9.00"],["Carrot + Apple","9.00"]]]],[["Still Juices",[["Mango Juice","6.00"],["Green Guava Juice","6.00"],["Lemon Juice","6.00"],["Lime Juice","6.00"]]],["Cold Drinks",[["Coca-Cola","5.50"],["100 Plus","5.50"],["Ice Lemon Tea","7.00"],["Mineral Water","3.50"],["Lemon Ginger Fizz","9.00"]]]]]},"mines":{"name":"Mines","kind":"Fusion restaurant","script":"East meets West","hours":"Tue – Sun · 12 – 3 pm & 5:30 – 9 pm","sizes":true,"intro":"Dishes to share in small, medium and large portions, with a menu theme that changes every month.","note":"Prices in RM, inclusive of 8% SST. Closed on Mondays.","pdf":"https://www.grandkamparhotel.com.my/wp-content/uploads/2025/05/Mines_Menu2024_A4_01-merged.pdf","pages":[[["Chicken",[["Oats Chicken","16.00","23.00","33.00"],["Salt & Pepper Chicken","16.00","24.00","33.00"],["Golden Salted Egg Chicken","16.00","24.00","33.00"],["Ginger & Spring Onion Chicken","16.00","24.00","33.00"],["Sweet & Sour Chicken","16.00","24.00","33.00"],["Golden Butter Chicken","16.00","24.00","33.00"],["Kong Poh Chicken","16.00","24.00","33.00"],["Thai Style Chicken","16.00","24.00","33.00"],["Marmite Chicken","16.00","24.00","33.00"]]]],[["Chicken",[["Black Pepper Chicken","16.00","24.00","33.00"],["Butter Sauce Chicken","16.00","24.00","33.00"],["Mala Chicken","16.00","24.00","33.00"],["Black Beans Chicken","16.00","24.00","33.00"],["Roasted GK Chicken","29.00","–","59.00"],["Roasted Pei Pa Chicken","29.00","–","59.00"],["Minced Ginger Steamed Village Chicken","37.00","–","65.00"],["Yu Xiang Steamed Village Chicken","37.00","–","65.00"]]]],[["Beef",[["Black Pepper Beef","20.00","31.00","42.00"],["Ginger & Spring Onion Beef","20.00","31.00","42.00"],["Mala Beef","20.00","31.00","42.00"],["Basil Leaf Beef","20.00","31.00","42.00"]]],["Squid",[["Mayonnaise Squid","13.50","20.00","29.00"],["Salt & Pepper Squid","13.50","20.00","29.00"],["Golden Salted Egg Squid","13.50","20.00","29.00"]]]],[["Fish Fillet",[["Tauchu Fish Fillet","17.00","23.00","32.00"],["Ginger & Spring Onion Fish Fillet","17.00","23.00","32.00"],["Oats Fish Fillet","17.00","23.00","32.00"],["Golden Butter Fish Fillet","17.00","23.00","32.00"],["Sweet & Sour Fish Fillet","17.00","23.00","32.00"],["Curry Fish Fillet","17.00","23.00","32.00"],["Salt & Pepper Fish Fillet","17.00","23.00","32.00"],["Three Taste Fish Fillet","17.00","23.00","32.00"],["Nyonya Fish Fillet","17.00","23.00","32.00"]]]],[["Prawns",[["Butter Sauce Prawns","33.50","46.00","59.00"],["Tomato Garlic Prawns","33.50","46.00","59.00"],["Fiery Hot Prawns","33.50","46.00","59.00"],["Golden Butter Prawns","33.50","46.00","59.00"],["Golden Salted Egg Prawns","33.50","46.00","59.00"],["Sambal Prawns","33.50","46.00","59.00"],["King Sauce Prawns","33.50","46.00","59.00"],["XO Sauce Prawns","33.50","46.00","59.00"],["Claypot Assam Seafood","33.50","46.00","59.00"]]]],[["Egg",[["Gua Fa Egg","9.50","14.00","19.00"],["Sam Wong Egg","9.50","14.00","19.00"],["Foo Yong Egg","9.50","14.00","19.00"],["Minced Meat Omelette","9.50","14.00","19.00"],["Egg Omelette with Onion","9.50","14.00","19.00"],["Egg Omelette with Prawn","9.50","14.00","19.00"],["Bittergourd Omelette","9.50","14.00","19.00"],["Tomato Scramble Egg","9.50","14.00","19.00"],["Basil Leaf Omelette","9.50","14.00","19.00"],["Fuzzymelon Soohoon Egg","9.50","14.00","19.00"]]]],[["Taufu",[["Local Taufu with Minced Meat","10.50","15.00","20.00"],["Enoki Taufu","10.50","15.00","20.00"],["Black Bean Steamed Taufu","10.50","15.00","20.00"],["Mui Choy Steamed Taufu","15.50","22.00","31.00"],["Choy Heong Taufu","15.50","22.00","31.00"],["Three Mushrooms with Taufu","15.50","22.00","31.00"],["Seng Kong Taufu","17.00","25.00","36.00"]]]],[["Vegetables",[["Fresh Iceberg Lettuce with Chef Sauce","9.00","14.00","19.00"],["Kampar Choy Sam","9.00","14.00","19.00"],["Stir Fried Cabbage with Dried Shrimp","10.00","15.50","21.00"],["Kang Kong Belacan","10.00","15.50","21.00"],["Stir Fried Spinach","10.00","15.50","21.00"],["Salted Egg Bitter Gourd","15.00","21.00","28.00"],["Twin Style Kai Lan","15.00","21.00","28.00"],["Spinach Soup","15.00","21.00","28.00"],["Salt Pepper Enoki","15.00","21.00","28.00"]]]],[["Vegetables",[["Long Bean Minced Meat","15.00","21.00","28.00"],["Luffa Shimeji","16.00","22.00","29.00"],["Stir Fried Broccoli with Garlic","16.00","21.00","28.00"],["Braised Lo Hon Chai","18.00","29.00","39.00"],["Claypot Home Style Vege","18.50","29.00","39.00"],["3 Mushroom with XO Sauce","19.00","31.50","41.00"],["Sambal Four Heavenly Kings","24.50","33.00","43.00"],["Sambal Petai with Minced Meat","24.50","33.00","43.00"],["Sambal Petai with Prawn Meat","46.00","57.00","69.00"]]]],[["Rice & Noodles",[["Yong Chow Fried Rice","10.00","18.00","26.00"],["Anchovies Fried Rice","10.50","18.50","26.50"],["XO Fried Rice","11.00","19.00","30.00"],["Pineapple Fried Rice","11.00","19.00","30.00"],["Taiwanese Beef Fried Rice","12.00","20.00","33.00"],["Fish Fillet Soup Noodles with Bittergourd","12.00","20.00","33.00"],["Fish Fillet Soup Noodles with Salted Vegetables","12.00","20.00","33.00"],["Beef Lo Mein","12.00","20.00","33.00"],["Fried Beef Kway Teow","12.00","20.00","33.00"],["Cantonese Fried Noodles","12.00","20.00","33.00"],["Fried Noodles with Seafood","12.50","20.50","34.00"],["Soup Noodles with Seafood","12.50","20.50","34.00"]]]],[["Thai Corner",[["Basil Leaf Beef Fried Rice","13.00","21.00","33.00"],["Thai Pad See Ew","13.00","21.00","33.00"],["Green Curry Chicken","16.00","24.00","33.00"],["Red Curry Chicken","16.00","24.00","33.00"],["Cashew Nut Chicken","16.00","24.00","33.00"],["Seafood Tom Yam","33.50","46.00","59.00"]]],["Soup",[["Seaweed Taufu Soup","14.00","19.00","26.00"],["Bittergourd Chicken Soup","14.00","19.00","26.00"],["Salted Vege Taufu Soup","14.00","19.00","26.00"],["Basil Leaf Egg Soup","14.00","19.00","26.00"]]]]]}};
+ const book=document.querySelector('.mb-book'),count=document.querySelector('.mb-count'),prev=document.querySelector('.mb-prev'),next=document.querySelector('.mb-next'),
+       pdf=document.querySelector('.mb-pdf'),panel=document.querySelector('.dn-menu'),phone=matchMedia('(max-width:767px)');
+ const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ let key='cafe',pages=[],leaves=[],cur=0;
+ // Lay the dishes onto pages by measuring a hidden page of the real size: a dish that would spill starts a new page
+ // (its section heading repeats there), so nothing is ever cut off, whatever the screen.
+ const li=(m,[n,...p])=>'<li><span class="n">'+esc(n)+'</span><i></i>'+p.map(x=>'<b'+(m.sizes?' class="p"':'')+'>'+x+'</b>').join('')+'</li>';
+ const flow=m=>{const secs=[];
+  m.pages.flat().forEach(([h,items])=>{const last=secs.at(-1);last&&last[0]===h?last[1].push(...items):secs.push([h,[...items]])});
+  const w=phone.matches?book.offsetWidth:book.offsetWidth/2,probe=document.createElement('div');
+  probe.className='mb-face';probe.style.cssText='visibility:hidden;inset:auto;left:0;top:0;width:'+w+'px;height:'+book.offsetHeight+'px';
+  probe.innerHTML='<div class="pg'+(m.sizes?' sizes':'')+'"></div>';book.append(probe);
+  const pg=probe.firstChild,out=[],fits=()=>{const pn=pg.lastChild;return pn.offsetTop-(ul.offsetTop+ul.offsetHeight)>=pg.clientHeight*.02};   // free space left above the page number (2% spare for rounding)
+  let ul,headNodes;
+  const page=()=>{if(pg.children.length>1)out.push(pg.outerHTML);pg.innerHTML='<p class="pn"></p>'};
+  const head=h=>{const t=document.createElement('template');
+   t.innerHTML='<h4>'+esc(h)+'</h4>'+(m.sizes?'<div class="sz"><span>S</span><span>M</span><span>L</span></div>':'')+'<ul></ul>';
+   headNodes=[...t.content.children];pg.lastChild.before(...headNodes);ul=headNodes.at(-1)};
+  page();
+  for(const [h,items] of secs){head(h);
+   items.forEach((it,k)=>{ul.insertAdjacentHTML('beforeend',li(m,it));if(fits())return;
+    ul.lastChild.remove();if(!k)headNodes.forEach(n=>n.remove());   // never leave a heading alone at the foot of a page
+    page();head(h);ul.insertAdjacentHTML('beforeend',li(m,it))})}
+  page();probe.remove();return out};
+ const build=()=>{const m=MENUS[key];
+  const menuPages=flow(m).map((p,i)=>p.replace('<p class="pn"></p>','<p class="pn">'+(i+3)+'</p>'));  pages=['<div class="pg cv"><img src="crest.png" alt="" width="104" height="52"><p class="k">Grand Kampar Hotel</p><h3>'+esc(m.name)+'</h3><p class="s">'+esc(m.script)+'</p><p class="h">'+esc(m.hours)+'</p></div>',
+    '<div class="pg"><div class="intro"><p class="k">'+esc(m.kind)+'</p><h5>Welcome</h5><p>'+esc(m.intro)+'</p><p class="k">'+esc(m.hours)+'</p></div></div>',
+    ...menuPages,'<div class="pg cv"><p class="s">Thank you</p><p class="note">'+esc(m.note)+'</p></div>'];
+  const two=!phone.matches,per=two?2:1;
+  if(two&&pages.length%2)pages.splice(pages.length-1,0,'<div class="pg"></div>');   // a blank page keeps the back cover on a back face
+  book.innerHTML='';leaves=[];
+  for(let i=0;i<pages.length;i+=per){const l=document.createElement('div');l.className='mb-leaf';
+   l.innerHTML='<div class="mb-face front">'+pages[i]+'</div><div class="mb-face back">'+(two?pages[i+1]:'<div class="pg"></div>')+'</div>';
+   book.append(l);leaves.push(l)}
+  cur=0;pdf.href=m.pdf;update()};
+ // Only the two pages on show are drawn (plus their neighbours while a page turns): a page left under another of the same
+ // size bleeds through its edges as a thin light line (seen round the dark cover).
+ const depth=()=>{const busy=leaves.some(l=>l.classList.contains('mb-turning'));
+  leaves.forEach((l,i)=>{if(!l.classList.contains('mb-turning'))l.style.zIndex=l.classList.contains('flipped')?i+1:leaves.length-i;
+   l.style.visibility=i===cur||i===cur-1||busy&&i>=cur-2&&i<=cur+1?'':'hidden'})};
+ const update=()=>{depth();const two=!phone.matches,n=leaves.length-(two?0:1);   // phones stop on the back cover's front
+  book.dataset.at=cur===0?'start':cur===n?'end':'mid';prev.disabled=cur===0;next.disabled=cur===n;
+  const total=pages.length;count.textContent=cur===0?'Cover':cur===n?'Back cover':two?'Pages '+(cur*2)+'–'+(cur*2+1)+' of '+total:'Page '+(cur+1)+' of '+total;};
+ const turn=d=>{const n=leaves.length-(phone.matches?1:0);if(d>0?cur>=n:cur<=0)return;
+  const l=leaves[d>0?cur:cur-1];cur+=d;l.classList.add('mb-turning');l.style.zIndex=1000;l.classList.toggle('flipped',d>0);update();
+  clearTimeout(l._t);l._t=setTimeout(()=>{l.classList.remove('mb-turning');depth()},900)};
+ next.onclick=()=>turn(1);prev.onclick=()=>turn(-1);
+ book.addEventListener('click',e=>{const r=book.getBoundingClientRect(),mid=phone.matches?r.left+r.width*.3:r.left+r.width/2;turn(e.clientX<mid?-1:1)});
+ book.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){turn(1);e.preventDefault()}if(e.key==='ArrowLeft'){turn(-1);e.preventDefault()}});
+ phone.addEventListener('change',build);
+ // "View menu" on one half slides the book over the other half (on phones over the whole scene); Esc or the close button shuts it
+ let opener=null;
+ // opening: the restaurants' reveal (a small card rises from the outer corner, then grows to fill); closing: a swipe to the edge
+ const still=matchMedia('(prefers-reduced-motion:reduce)'),parts=panel.querySelectorAll('.mb-close,.mb-kind,.mb-name,.mb-stage,.mb-bar,.mb-acts');
+ const show=()=>{const left=panel.dataset.side==='left',ph=phone.matches,k=still.matches?0:1;gsap.killTweensOf([panel,...parts]);
+  const card=ph?'inset(60% 8% 14% 40% round 14px)':left?'inset(54% 34% 10% 9% round 14px)':'inset(54% 9% 10% 34% round 14px)';
+  panel.classList.add('open');
+  gsap.timeline()
+   .fromTo(panel,{clipPath:card,y:innerHeight*.75},{y:0,duration:.55*k,ease:'power2.out'})
+   .to(panel,{clipPath:'inset(0% 0% 0% 0% round 0px)',duration:.6*k,ease:'power2.inOut'},.35*k)
+   .fromTo(parts,{autoAlpha:0,y:24},{autoAlpha:1,y:0,duration:.4*k,stagger:.05*k,ease:'power2.out'},.75*k)};
+ const shut=()=>{const ph=phone.matches,left=panel.dataset.side==='left';gsap.killTweensOf([panel,...parts]);
+  gsap.to(panel,{clipPath:ph?'inset(100% 0% 0% 0% round 0px)':left?'inset(0% 100% 0% 0% round 0px)':'inset(0% 0% 0% 100% round 0px)',y:0,
+   duration:still.matches?0:.8,ease:'power3.inOut',onComplete:()=>panel.classList.remove('open')});
+  panel.setAttribute('aria-hidden','true');opener?.focus({preventScroll:true})};
+ document.querySelectorAll('.dn-line[data-book]').forEach(b=>b.addEventListener('click',()=>{const half=b.closest('.dn-half');
+  key=b.dataset.book;opener=b;panel.dataset.side=half.classList.contains('dn-l')?'right':'left';
+  panel.querySelector('.mb-kind').textContent=half.querySelector('.sec-tag').textContent;panel.querySelector('.mb-name').textContent=half.querySelector('h3').textContent;
+  build();show();openY=scrollY;panel.setAttribute('aria-hidden','false');setTimeout(()=>book.focus({preventScroll:true}),60)}));
+ panel.querySelector('.mb-close').onclick=shut;
+ // scrolling away (more than 40px either way) closes the menu, so it never floats over the scene as that plays on underneath
+ let openY=0;
+ addEventListener('scroll',()=>{if(panel.classList.contains('open')&&panel.getAttribute('aria-hidden')==='false'&&Math.abs(scrollY-openY)>40)shut()},{passive:true});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))shut()});
+ build();document.fonts.ready.then(()=>{if(!cur)build()})})();   // measure again with the real fonts (only while still on the cover)
+</script>
+
+</Base>

@@ -1,0 +1,34 @@
+---
+import Base from './Base.astro';
+import IconSprite from '../components/IconSprite.astro';
+import Footer from '../components/Footer.astro';
+// book: the hotel's booking site on Rooms & Suites; the page's own #book panel on a room page
+interface Props { title: string; description: string; book: string }
+const { title, description, book } = Astro.props;
+const external = book.startsWith('http');
+---
+<Base>
+<Fragment slot="head">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+<meta name="theme-color" content="#0E2A30">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antic+Didone&family=Pinyon+Script&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="rooms.css">
+<link rel="stylesheet" href="footer.css">
+</Fragment>
+<a class="skip" href="#main">Skip to content</a>
+<IconSprite />
+<header class="top"><a href="index.html"><img src="crest.png" alt="Grand Kampar Hotel, Perak Malaysia" width="104" height="52"></a><nav aria-label="Main"><a href="rooms.html">Rooms</a><a href="index.html#rv-title">Reviews</a><a class="cta" href={book} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined}>Book now</a></nav></header>
+<slot />
+<Footer />
+<nav class="sticky" aria-label="Quick actions">
+  <a href={book} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined}>Book</a>
+  <!-- WhatsApp number MISSING: replace # with https://wa.me/<number> -->
+  <a href="#">WhatsApp</a>
+  <a href="tel:+6054662111">Call</a>
+</nav>
+</Base>
