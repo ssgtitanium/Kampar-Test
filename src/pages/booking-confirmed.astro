@@ -1,0 +1,84 @@
+---
+import RoomsLayout from '../layouts/RoomsLayout.astro';
+// Stripe returns guests here with ?ref=<reference>&token=<access token>. The page shows only what the database
+// confirms: a booking counts as confirmed only after the Stripe webhook has recorded the payment.
+---
+<RoomsLayout title="Your booking — Grand Kampar Hotel" description="Your booking at Grand Kampar Hotel." book="book.html">
+<main id="main" class="bk">
+  <div class="band">
+    <p class="eyebrow">Thank you</p>
+    <h1 id="head">Your booking</h1>
+  </div>
+  <div class="bk-wrap">
+    <p class="bk-msg" id="state" role="status" aria-live="polite">Checking your booking...</p>
+    <table class="bk-sum" id="details" hidden><tbody id="rows"></tbody></table>
+    <p class="bk-hint" id="next" hidden>Please keep your booking reference. Bring your IC or passport at check-in (from 3:00 pm). Questions? Call <a href="tel:+6054662111">+605 466 2111</a> or <a href="https://wa.me/60199976998">WhatsApp us</a>.</p>
+  </div>
+</main>
+</RoomsLayout>
+
+<style is:global>
+.bk-wrap{max-width:900px;margin:0 auto;padding:40px 24px 96px}
+.bk-msg{margin:0 0 24px;padding:14px 18px;border:1px solid var(--divider);border-radius:6px;background:#fff;color:var(--heading);font-size:17px}
+.bk-sum{width:100%;border-collapse:collapse;font-size:15px;color:var(--heading)}
+.bk-sum td{padding:10px 0;border-bottom:1px solid var(--divider)}
+.bk-sum td+td{text-align:right}
+.bk-hint{margin:20px 0 0}
+.bk-hint a{color:var(--label-ink);text-decoration:underline}
+</style>
+
+<script>
+import { rpc, ringgit } from '../lib/booking-api';
+
+const p = new URLSearchParams(location.search);
+const ref = p.get('ref'), token = p.get('token');
+const state = document.getElementById('state')!;
+const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-MY', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const PLAN: Record<string, string> = { room_only: 'Room Only', package: 'Breakfast Package' };
+
+function show(b: any) {
+  const rows = [
+    ['Reference', b.reference],
+    ['Check-in', `${fmt(b.check_in)}, from 3:00 pm`],
+    ['Check-out', `${fmt(b.check_out)}, by 12:00 noon`],
+    ...b.rooms.map((r: any, i: number) => [`Room ${i + 1}`, `${r.room_type}, ${PLAN[r.rate_plan]}`]),
+    [b.paid_sen ? 'Paid' : 'Total', ringgit(b.paid_sen ?? b.total_sen)],
+  ];
+  const tbody = document.getElementById('rows')!;
+  tbody.replaceChildren(...rows.map(([k, v]) => {
+    const tr = document.createElement('tr');
+    for (const t of [k, v]) { const td = document.createElement('td'); td.textContent = t; tr.append(td); }
+    return tr;
+  }));
+  document.getElementById('details')!.hidden = false;
+}
+
+async function check(tries: number) {
+  if (!ref || !token) { state.textContent = 'This link is incomplete. Please use the link from your booking, or call us.'; return; }
+  let b;
+  try {
+    b = await rpc('get_booking_status', { p_reference: ref, p_token: token });
+  } catch {
+    state.textContent = 'We could not load your booking. Please refresh, or call us with your reference.';
+    return;
+  }
+  if (!b) { state.textContent = 'We could not find this booking. Please check the link, or call us.'; return; }
+  show(b);
+  if (['confirmed', 'checked_in', 'checked_out'].includes(b.status)) {
+    document.getElementById('head')!.textContent = 'Booking confirmed';
+    state.textContent = `Your booking ${b.reference} is confirmed and paid.`;
+    document.getElementById('next')!.hidden = false;
+  } else if (b.status === 'pending_payment' && tries < 20) {
+    // Stripe tells us about the payment separately; it usually arrives within seconds.
+    state.textContent = 'Payment received. Confirming your booking...';
+    setTimeout(() => check(tries + 1), 3000);
+  } else if (b.status === 'pending_payment') {
+    state.textContent = `We are still confirming your payment for ${b.reference}. Refresh this page in a minute, or call us.`;
+  } else if (b.status === 'cancelled') {
+    state.textContent = `Booking ${b.reference} has been cancelled.`;
+  } else {
+    state.textContent = `Booking ${b.reference} was not completed: the payment did not go through in time. If you were charged, it will be refunded automatically. Please book again or call us.`;
+  }
+}
+check(0);
+</script>

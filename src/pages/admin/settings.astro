@@ -1,0 +1,93 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Settings" active="settings">
+  <p class="lede">Prices and taxes here apply to new bookings only.</p>
+  <form id="f" class="stack" hidden>
+    <section class="card">
+      <h2>Hotel contact</h2>
+      <div class="form-grid">
+        <label>Hotel name<input name="hotel_name" required maxlength="100"></label>
+        <label>Email<input type="email" name="email" maxlength="254"></label>
+        <label>Phone<input name="phone" maxlength="40"></label>
+        <label>WhatsApp<input name="whatsapp" maxlength="40"></label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Times</h2>
+      <div class="form-grid">
+        <label>Check-in from<input type="time" name="check_in_time" required></label>
+        <label>Check-out by<input type="time" name="check_out_time" required></label>
+        <label>Same-day online booking closes at<input type="time" name="same_day_cutoff" required></label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Taxes and charges</h2>
+      <div class="form-grid">
+        <label>Service tax, %<input name="service_tax_rate" inputmode="decimal" required><span class="hint">Check the rate with the accountant.</span></label>
+        <label class="money">Perak CPT, per room per night<input name="cpt_sen" data-money inputmode="decimal" required></label>
+        <label class="money">Tourism Tax, per room per night<input name="tourism_tax_sen" data-money inputmode="decimal" required><span class="hint">Non-Malaysian guests only.</span></label>
+        <label class="money">Extra bed, per night<input name="extra_bed_sen" data-money inputmode="decimal" required></label>
+        <label class="money">Breakfast, per person per morning<input name="breakfast_sen" data-money inputmode="decimal" required></label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Online booking limits</h2>
+      <div class="form-grid">
+        <label>Hold rooms while paying, minutes<input type="number" name="hold_minutes" min="30" max="120" required></label>
+        <label>Longest stay online, nights<input type="number" name="max_nights" min="1" max="365" required></label>
+        <label>Most rooms per online booking<input type="number" name="max_rooms" min="1" max="50" required></label>
+        <label>Book how far ahead, days<input type="number" name="max_days_ahead" min="1" max="730" required></label>
+        <label>Unpaid bookings per guest per day<input type="number" name="holds_per_guest_per_day" min="1" max="50" required></label>
+        <label>Unpaid bookings per hour, whole website<input type="number" name="holds_per_hour" min="1" max="1000" required></label>
+      </div>
+      <p class="hint">The last two stop one person from holding many rooms without paying.</p>
+    </section>
+    <section class="card">
+      <h2>Policies</h2>
+      <div class="form-grid">
+        <label>Terms and policy version<input name="policy_version" required maxlength="40"><span class="hint">Change this when the terms change. Each booking stores the version the guest agreed to.</span></label>
+      </div>
+    </section>
+    <p class="err" id="err" role="alert"></p>
+    <div><button class="btn btn-gold" type="submit">Save settings</button></div>
+  </form>
+</AdminLayout>
+
+<script>
+import { sb, staffReady, run, toSen, toRM } from '../../lib/admin';
+
+const f = document.getElementById('f') as HTMLFormElement;
+const inputs = [...f.querySelectorAll<HTMLInputElement>('input[name]')];
+
+staffReady().then(async () => {
+  const { data } = await sb.from('hotel_settings').select('*').single();
+  if (!data) return;
+  for (const i of inputs) {
+    const v = (data as any)[i.name];
+    i.value = i.hasAttribute('data-money') ? toRM(v) : i.name === 'service_tax_rate' ? String(+(v * 100).toFixed(2))
+      : i.type === 'time' ? String(v).slice(0, 5) : v ?? '';
+  }
+  f.hidden = false;
+});
+
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('err')!;
+  err.textContent = '';
+  if (!f.checkValidity()) { err.textContent = 'Check the highlighted fields: some are empty or out of range.'; f.querySelector<HTMLElement>(':invalid')?.focus(); return; }
+  const row: Record<string, unknown> = {};
+  for (const i of inputs) {
+    if (i.hasAttribute('data-money')) {
+      const sen = toSen(i.value);
+      if (sen === null) { err.textContent = 'Enter amounts like 80.00.'; i.focus(); return; }
+      row[i.name] = sen;
+    } else if (i.name === 'service_tax_rate') {
+      const pct = Number(i.value);
+      if (!(pct >= 0 && pct <= 50)) { err.textContent = 'Service tax must be between 0 and 50%.'; i.focus(); return; }
+      row[i.name] = +(pct / 100).toFixed(4);
+    } else row[i.name] = i.type === 'number' ? Number(i.value) : i.value.trim() || null;
+  }
+  await run(sb.from('hotel_settings').update(row).eq('id', true).select('id'), 'Settings saved.');
+});
+</script>

@@ -1,0 +1,13 @@
+project_id = "kampar-test"
+
+# Both functions are public on purpose: the booking form calls create-booking without signing in,
+# and Stripe proves itself to stripe-webhook with its signature. Redeploying with JWT checks on breaks both.
+[functions.create-booking]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+# Checks the staff member's session and admin_users row in its own code.
+[functions.cancel-booking]
+verify_jwt = false

@@ -1,0 +1,112 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Today" active="today">
+  <p class="lede" id="date"></p>
+  <div class="stats">
+    <a class="stat" href="#arrivals"><b id="n-arr">–</b><span>Arriving today</span></a>
+    <a class="stat" href="#inhouse"><b id="n-in">–</b><span>In house</span></a>
+    <a class="stat" href="#departures"><b id="n-dep">–</b><span>Leaving today</span></a>
+    <a class="stat" href="/admin/availability.html"><b id="n-free">–</b><span>Rooms free tonight</span></a>
+  </div>
+
+  <section class="card" id="attention-card" hidden>
+    <h2>Needs attention</h2>
+    <div id="attention"></div>
+  </section>
+
+  <section class="card" id="arrivals">
+    <div class="spread"><h2>Arriving today</h2><a class="link" id="all-arr" href="/admin/bookings.html">All arrivals</a></div>
+    <div id="arr"></div>
+  </section>
+
+  <section class="card" id="departures">
+    <h2>Leaving today</h2>
+    <div id="dep"></div>
+  </section>
+
+  <section class="card" id="inhouse">
+    <h2>In house</h2>
+    <div id="inh"></div>
+  </section>
+</AdminLayout>
+
+<script>
+import { sb, staffReady, today, fmtDate, rm, esc, badge, run, toast } from '../../lib/admin';
+
+const t = today();
+document.getElementById('date')!.textContent = fmtDate(t, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+(document.getElementById('all-arr') as HTMLAnchorElement).href = `/admin/bookings.html?from=${t}&to=${t}`;
+const COLS = 'id, reference, full_name, phone, check_in, check_out, nights, status, hold_expires_at, total_sen, paid_sen, refund_sen, payment_method, arrival_time, special_requests, booking_rooms(room_type_code)';
+
+const rooms = (b: any) => {
+  const n: Record<string, number> = {};
+  for (const r of b.booking_rooms) n[r.room_type_code] = (n[r.room_type_code] ?? 0) + 1;
+  return Object.entries(n).map(([c, k]) => (k > 1 ? `${k}× ${c}` : c)).join(', ');
+};
+const owed = (b: any) => b.payment_method === 'pay_at_hotel' && !b.paid_sen ? ` <span class="badge st-wait">Pay at hotel</span>` : '';
+
+function table(list: any[], empty: string, action?: { label: string; to: string }, extra?: (b: any) => string) {
+  if (!list.length) return `<p class="empty">${empty}</p>`;
+  return `<div class="table-wrap"><table class="list"><thead><tr><th>Booking</th><th>Guest</th><th>Stay</th><th>Rooms</th><th class="num">Total</th><th>Status</th>${action ? '<th><span class="sr">Action</span></th>' : ''}</tr></thead><tbody>` +
+    list.map((b) => `<tr data-href="/admin/booking.html?id=${b.id}">
+      <td class="ref"><a href="/admin/booking.html?id=${b.id}">${esc(b.reference)}</a></td>
+      <td>${esc(b.full_name)}<small>${esc(b.phone)}${b.arrival_time ? ` · arrives ${esc(b.arrival_time)}` : ''}</small>${extra ? extra(b) : ''}</td>
+      <td>${fmtDate(b.check_in, { day: 'numeric', month: 'short' })} to ${fmtDate(b.check_out, { day: 'numeric', month: 'short' })}<small>${b.nights} night${b.nights > 1 ? 's' : ''}</small></td>
+      <td>${rooms(b)}</td>
+      <td class="num">${rm(b.total_sen)}</td>
+      <td>${badge(b)}${owed(b)}</td>
+      ${action ? `<td><button class="btn btn-sm" type="button" data-id="${b.id}" data-to="${action.to}">${action.label}<span class="sr"> ${esc(b.reference)}</span></button></td>` : ''}
+    </tr>`).join('') + '</tbody></table></div>';
+}
+
+async function load() {
+  const [arr, late, inh, free, unpaid, refunds] = await Promise.all([
+    sb.from('bookings').select(COLS).eq('status', 'confirmed').eq('check_in', t).order('arrival_time'),
+    sb.from('bookings').select(COLS).eq('status', 'confirmed').lt('check_in', t).order('check_in'),
+    sb.from('bookings').select(COLS).eq('status', 'checked_in').order('check_out'),
+    sb.rpc('admin_availability', { p_from: t, p_days: 1 }),
+    sb.from('bookings').select(COLS).eq('payment_method', 'pay_at_hotel').is('paid_sen', null)
+      .in('status', ['confirmed', 'checked_in']).lte('check_in', t),
+    sb.from('bookings').select(COLS).eq('status', 'expired').gt('paid_sen', 0).is('refund_sen', null),
+  ]);
+  const err = [arr, late, inh, free, unpaid, refunds].find((r) => r.error)?.error;
+  if (err) { console.error(err); toast('Could not load today\'s bookings. Please refresh.', 'err'); return; }
+
+  const leaving = inh.data!.filter((b) => b.check_out <= t);
+  const staying = inh.data!.filter((b) => b.check_out > t);
+  document.getElementById('n-arr')!.textContent = String(arr.data!.length);
+  document.getElementById('n-in')!.textContent = String(inh.data!.length);
+  document.getElementById('n-dep')!.textContent = String(leaving.length);
+  document.getElementById('n-free')!.textContent = String(free.data!.reduce((s: number, r: any) => s + Math.max(r.room_count - r.sold - r.closed, 0), 0));
+
+  const notes = (b: any) => b.special_requests ? `<small>Request: ${esc(b.special_requests)}</small>` : '';
+  document.getElementById('arr')!.innerHTML = table(arr.data!, 'No more arrivals today.', { label: 'Check in', to: 'checked_in' }, notes);
+  document.getElementById('dep')!.innerHTML = table(leaving, 'No more departures today.', { label: 'Check out', to: 'checked_out' });
+  document.getElementById('inh')!.innerHTML = table(staying, 'No other guests in house.');
+
+  const att: string[] = [];
+  if (late.data!.length) att.push(`<h3>Did not arrive on their date</h3><p class="muted">Check them in if they are here, or open the booking to mark a no-show.</p>` +
+    table(late.data!, '', { label: 'Check in', to: 'checked_in' }));
+  if (unpaid.data!.length) att.push(`<h3>Still to pay at the hotel</h3>` + table(unpaid.data!, ''));
+  if (refunds.data!.length) att.push(`<h3>Paid after the room was gone: check the refund in Stripe</h3>` + table(refunds.data!, ''));
+  document.getElementById('attention')!.innerHTML = att.join('');
+  document.getElementById('attention-card')!.hidden = !att.length;
+}
+
+document.querySelector('.main')!.addEventListener('click', async (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-to]');
+  if (btn) {
+    e.stopPropagation();
+    btn.disabled = true;
+    const ok = await run(sb.from('bookings').update({ status: btn.dataset.to }).eq('id', btn.dataset.id!).select('reference'),
+      btn.dataset.to === 'checked_in' ? 'Checked in.' : 'Checked out.');
+    if (ok) load(); else btn.disabled = false;
+    return;
+  }
+  const row = (e.target as HTMLElement).closest<HTMLElement>('tr[data-href]');
+  if (row && !(e.target as HTMLElement).closest('a')) location.href = row.dataset.href!; // the whole row opens the booking
+});
+
+staffReady().then(load);
+</script>

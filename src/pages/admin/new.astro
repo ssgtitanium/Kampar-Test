@@ -1,0 +1,218 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="New booking" active="new">
+  <p class="lede">For guests who call or walk in. The booking is confirmed straight away and paid at the hotel.</p>
+  <form id="f" novalidate>
+    <div class="grid-3">
+      <div class="stack">
+        <section class="card">
+          <h2>Stay</h2>
+          <div class="form-grid">
+            <fieldset class="full"><legend>Booked by</legend>
+              <div class="chips">
+                <label class="check"><input type="radio" name="source" value="walk_in" checked> Walk-in</label>
+                <label class="check"><input type="radio" name="source" value="phone"> Phone</label>
+              </div>
+            </fieldset>
+            <label>Check-in<input type="date" name="check_in" required></label>
+            <label>Check-out<input type="date" name="check_out" required></label>
+            <p class="hint full" id="nights" style="margin:0"></p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="spread"><h2>Rooms</h2><button type="button" class="btn btn-line btn-sm" id="add">+ Add a room</button></div>
+          <ul class="lines" id="lines"></ul>
+        </section>
+
+        <section class="card">
+          <h2>Guest</h2>
+          <div class="form-grid">
+            <label>Title<select name="title"><option value="">-</option><option>Mr</option><option>Ms</option><option>Mrs</option><option>Dr</option></select></label>
+            <label class="full">Full name, as on IC or passport<input name="full_name" required maxlength="100" autocomplete="off"></label>
+            <label>Phone<input type="tel" name="phone" required maxlength="40" placeholder="012 345 6789"></label>
+            <label>Email <span class="hint">(optional)</span><input type="email" name="email" maxlength="254"></label>
+            <label>Country of residence<input name="country" required value="Malaysia" maxlength="60" list="countries"></label>
+            <fieldset><legend>Nationality</legend>
+              <label class="check"><input type="radio" name="is_malaysian" value="true" checked> Malaysian</label>
+              <label class="check"><input type="radio" name="is_malaysian" value="false"> Non-Malaysian</label>
+            </fieldset>
+            <label>Arrival time<input name="arrival_time" required maxlength="20" value="Walk-in"></label>
+            <label class="full">Requests <span class="hint">(optional)</span><textarea name="special_requests" maxlength="500" rows="2"></textarea></label>
+            <label class="check full"><input type="checkbox" name="consent" required> The guest agreed to the booking terms, the cancellation policy and the Privacy Notice.</label>
+          </div>
+          <datalist id="countries"><option>Malaysia</option><option>Singapore</option><option>Indonesia</option><option>Thailand</option><option>Brunei</option><option>China</option><option>India</option><option>Australia</option><option>United Kingdom</option><option>United States</option></datalist>
+        </section>
+      </div>
+
+      <aside class="card" style="position:sticky;top:88px">
+        <h2>Price</h2>
+        <table class="sum" id="sum"></table>
+        <p class="hint">Paid at the hotel. After saving, use "Record payment" on the booking when the guest pays.</p>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn btn-gold" type="submit" id="save" style="width:100%">Create booking</button>
+      </aside>
+    </div>
+  </form>
+</AdminLayout>
+
+<script>
+import { sb, staffReady, today, addDays, nightsBetween, rm, esc, run, toast, PLAN } from '../../lib/admin';
+import { estimate, type Settings } from '../../lib/price';
+
+type RT = { code: string; name: string; standard_guests: number; room_only_sen: number; package_sen: number; cpt_applies: boolean };
+type Line = { code: string; plan: 'room_only' | 'package'; adults: number; children: number[]; extra_bed: boolean; breakfast: number; non_smoking: boolean; guest_name: string };
+
+const f = document.getElementById('f') as HTMLFormElement;
+const el = (n: string) => f.elements.namedItem(n) as HTMLInputElement;
+let types: RT[] = [], settings: Settings, free: Record<string, number> = {};
+const lines: Line[] = [];
+
+const t = today();
+el('check_in').value = t; el('check_in').min = addDays(t, -1);
+el('check_out').value = addDays(t, 1);
+const nights = () => Math.max(nightsBetween(el('check_in').value, el('check_out').value), 0);
+const type = (c: string) => types.find((x) => x.code === c)!;
+const counted = (l: Line) => l.adults + l.children.filter((a) => a >= 10).length;
+
+// Rooms free on every night of the stay, minus the rooms already added to this booking.
+async function loadFree() {
+  const n = nights();
+  document.getElementById('nights')!.textContent = n > 0 ? `${n} night${n > 1 ? 's' : ''}` : 'Check-out must be after check-in.';
+  free = {};
+  if (n <= 0) return render();
+  const { data } = await sb.rpc('admin_availability', { p_from: el('check_in').value, p_days: Math.min(n, 62) });
+  for (const r of data ?? []) free[r.room_type] = Math.min(free[r.room_type] ?? Infinity, r.room_count - r.sold - r.closed);
+  render();
+}
+
+function fix(l: Line) {
+  const s = type(l.code).standard_guests;
+  if (counted(l) > s) l.extra_bed = true;
+  const max = l.plan === 'package' ? Math.max(counted(l) - s, 0) : counted(l);
+  l.breakfast = Math.min(l.breakfast, max);
+}
+
+function render() {
+  const opt = (from: number, to: number, v: number) => Array.from({ length: to - from + 1 }, (_, k) => from + k).map((x) => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('');
+  document.getElementById('lines')!.innerHTML = lines.map((l, i) => {
+    const rt = type(l.code), s = rt.standard_guests, c = counted(l);
+    const used = (code: string) => lines.filter((x, j) => x.code === code && j !== i).length;
+    const bmax = l.plan === 'package' ? Math.max(c - s, 0) : c;
+    return `<li class="line">
+      <label>Room type<select id="code-${i}" data-i="${i}" data-f="code">${types.map((x) => {
+        const left = free[x.code] === undefined ? '' : ` (${Math.max(free[x.code] - used(x.code), 0)} free)`;
+        return `<option value="${x.code}" ${x.code === l.code ? 'selected' : ''}>${esc(x.name)}${left}</option>`;
+      }).join('')}</select></label>
+      <label>Rate<select id="plan-${i}" data-i="${i}" data-f="plan"><option value="room_only" ${l.plan === 'room_only' ? 'selected' : ''}>Room Only</option><option value="package" ${l.plan === 'package' ? 'selected' : ''}>Breakfast Package</option></select></label>
+      <label>Adults<select id="ad-${i}" data-i="${i}" data-f="adults">${opt(1, s + 1, l.adults)}</select></label>
+      <label>Children<select id="ki-${i}" data-i="${i}" data-f="kids">${opt(0, 4, l.children.length)}</select></label>
+      <button type="button" class="btn btn-line btn-sm remove" data-remove="${i}" ${lines.length === 1 ? 'disabled' : ''}>Remove</button>
+      <div class="extras">
+        ${l.children.map((a, k) => `<label>Child ${k + 1} age<select id="age-${i}-${k}" data-i="${i}" data-age="${k}">${opt(0, 17, a)}</select></label>`).join('')}
+        <label class="check"><input type="checkbox" id="eb-${i}" data-i="${i}" data-f="extra_bed" ${l.extra_bed ? 'checked' : ''} ${c > s ? 'disabled' : ''}> Extra bed${c > s ? ' (needed)' : ''}</label>
+        ${bmax ? `<label>Paid breakfasts a day<select id="bf-${i}" data-i="${i}" data-f="breakfast">${opt(0, bmax, l.breakfast)}</select></label>` : ''}
+        <label class="check"><input type="checkbox" id="ns-${i}" data-i="${i}" data-f="non_smoking" ${l.non_smoking ? 'checked' : ''}> Non-smoking</label>
+        ${lines.length > 1 ? `<label>Guest in this room<input id="gn-${i}" data-i="${i}" data-f="guest_name" maxlength="100" value="${esc(l.guest_name)}" placeholder="Same as main guest"></label>` : ''}
+        ${c > s + 1 ? `<p class="err">Too many guests aged 10 or over for this room (up to ${s + 1}).</p>` : ''}
+        ${free[l.code] !== undefined && free[l.code] - used(l.code) <= 0 ? `<p class="err">No ${esc(rt.name)} free for these dates.</p>` : ''}
+      </div></li>`;
+  }).join('');
+  summary();
+}
+
+function summary() {
+  const n = nights();
+  if (!settings || n <= 0) { document.getElementById('sum')!.innerHTML = ''; return; }
+  const foreign = (f.elements.namedItem('is_malaysian') as RadioNodeList).value === 'false';
+  const p = estimate(lines.map((l) => {
+    const rt = type(l.code);
+    return { nightly_sen: l.plan === 'package' ? rt.package_sen : rt.room_only_sen, cpt_applies: rt.cpt_applies, extra_bed: l.extra_bed, breakfast: l.breakfast };
+  }), n, settings, foreign);
+  document.getElementById('sum')!.innerHTML = lines.map((l, i) => `<tr><td>${esc(type(l.code).name)}<br><small class="muted">${PLAN[l.plan]}, ${n} night${n > 1 ? 's' : ''}</small></td><td>${rm(p.perLine[i].room + p.perLine[i].extras)}</td></tr>`).join('')
+    + `<tr><td>Service Tax</td><td>${rm(p.tax)}</td></tr>` + (p.cpt ? `<tr><td>Perak CPT</td><td>${rm(p.cpt)}</td></tr>` : '')
+    + (p.tourism ? `<tr><td>Tourism Tax</td><td>${rm(p.tourism)}</td></tr>` : '') + `<tr class="total"><td>Total</td><td>${rm(p.total)}</td></tr>`;
+}
+
+const linesEl = document.getElementById('lines')!;
+linesEl.addEventListener('change', (e) => {
+  const x = e.target as HTMLInputElement;
+  const l = lines[Number(x.dataset.i)];
+  if (!l) return;
+  if (x.dataset.age !== undefined) l.children[Number(x.dataset.age)] = Number(x.value);
+  else if (x.dataset.f === 'kids') { const k = Number(x.value); l.children = l.children.slice(0, k).concat(Array(Math.max(k - l.children.length, 0)).fill(5)); }
+  else if (x.dataset.f === 'code') { l.code = x.value; l.adults = Math.min(l.adults, type(l.code).standard_guests + 1); l.extra_bed = false; }
+  else if (x.dataset.f === 'extra_bed' || x.dataset.f === 'non_smoking') (l as any)[x.dataset.f] = x.checked;
+  else if (x.dataset.f === 'plan' || x.dataset.f === 'guest_name') (l as any)[x.dataset.f] = x.value;
+  else (l as any)[x.dataset.f!] = Number(x.value);
+  fix(l);
+  const id = x.id;
+  render();
+  document.getElementById(id)?.focus(); // keep the keyboard where it was
+});
+linesEl.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-remove]');
+  if (b) { lines.splice(Number(b.dataset.remove), 1); render(); }
+});
+document.getElementById('add')!.addEventListener('click', () => {
+  const last = lines[lines.length - 1];
+  lines.push({ code: last?.code ?? types[0].code, plan: last?.plan ?? 'room_only', adults: 2, children: [], extra_bed: false, breakfast: 0, non_smoking: false, guest_name: '' });
+  fix(lines[lines.length - 1]);
+  render();
+  document.getElementById(`code-${lines.length - 1}`)?.focus();
+});
+el('check_in').addEventListener('change', () => {
+  if (el('check_out').value <= el('check_in').value) el('check_out').value = addDays(el('check_in').value, 1);
+  loadFree();
+});
+el('check_out').addEventListener('change', loadFree);
+f.addEventListener('change', (e) => {
+  const n = (e.target as HTMLInputElement).name;
+  if (n === 'is_malaysian') summary();
+  if (n === 'source') { const a = el('arrival_time'); if (['', 'Walk-in'].includes(a.value)) a.value = (e.target as HTMLInputElement).value === 'walk_in' ? 'Walk-in' : ''; }
+});
+
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('err')!;
+  err.textContent = '';
+  if (nights() <= 0) { err.textContent = 'Check-out must be after check-in.'; return; }
+  if (!f.checkValidity()) {
+    const bad = f.querySelector<HTMLInputElement>(':invalid')!;
+    err.textContent = bad.name === 'consent' ? 'Confirm the guest agreed to the terms and Privacy Notice.' : 'Fill in the guest\'s name, phone, country and arrival time.';
+    bad.focus();
+    return;
+  }
+  const v = (n: string) => el(n).value.trim();
+  const payload = {
+    source: (f.elements.namedItem('source') as RadioNodeList).value, check_in: v('check_in'), check_out: v('check_out'),
+    guest: { title: v('title'), full_name: v('full_name'), email: v('email'), phone: v('phone'), country: v('country'),
+      is_malaysian: (f.elements.namedItem('is_malaysian') as RadioNodeList).value === 'true', arrival_time: v('arrival_time'),
+      special_requests: v('special_requests'), accepted_terms: true, accepted_privacy: true },
+    rooms: lines.map((l) => ({ room_type: l.code, rate_plan: l.plan, adults: l.adults, children_ages: l.children,
+      extra_bed: l.extra_bed, breakfast_guests: l.breakfast, non_smoking: l.non_smoking, guest_name: l.guest_name })),
+  };
+  const save = document.getElementById('save') as HTMLButtonElement;
+  save.disabled = true; save.textContent = 'Saving...';
+  const r = await run(sb.rpc('admin_create_booking', { p: payload }));
+  if (r) {
+    toast(`Booking ${(r as any).reference} created.`);
+    location.href = `/admin/booking.html?id=${(r as any).booking_id}`;
+  } else {
+    save.disabled = false; save.textContent = 'Create booking';
+  }
+});
+
+staffReady().then(async () => {
+  const [s, r] = await Promise.all([
+    sb.from('hotel_settings').select('service_tax_rate, cpt_sen, tourism_tax_sen, extra_bed_sen, breakfast_sen').single(),
+    sb.from('room_types').select('code, name, standard_guests, room_only_sen, package_sen, cpt_applies').eq('is_active', true).order('sort_order'),
+  ]);
+  if (s.error || r.error) { toast('Could not load room types. Please refresh.', 'err'); return; }
+  settings = s.data as Settings; types = r.data as RT[];
+  lines.push({ code: types[0].code, plan: 'room_only', adults: 2, children: [], extra_bed: false, breakfast: 0, non_smoking: false, guest_name: '' });
+  fix(lines[0]);
+  loadFree();
+});
+</script>

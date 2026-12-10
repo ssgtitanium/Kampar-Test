@@ -1,0 +1,70 @@
+---
+// Staff sign-in. Accounts are created in Supabase Auth and made staff with a row in admin_users.
+---
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Staff sign in · Grand Kampar Hotel</title>
+<meta name="theme-color" content="#0E2A30">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antic+Didone&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin.css">
+<style>
+  body{display:grid;place-items:center;min-height:100vh;padding:24px;background:var(--ink)}
+  .login{width:min(400px,100%);padding:36px 32px;background:var(--card);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  .login img{display:block;height:52px;width:auto;margin:0 auto 14px}
+  .login h1{margin:0 0 4px;text-align:center;font:400 30px/38px var(--serif);color:var(--heading)}
+  .login p.sub{margin:0 0 24px;text-align:center;color:var(--muted)}
+  .login form{display:grid;gap:16px}
+  .login .btn{width:100%}
+  .login .help{margin:20px 0 0;font-size:13px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="login">
+  <img src="/crest.png" alt="Grand Kampar Hotel" width="104" height="52">
+  <h1>Staff sign in</h1>
+  <p class="sub">Bookings, rooms and rates</p>
+  <form id="f" novalidate>
+    <label>Email<input type="email" name="email" autocomplete="username" required></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" type="submit">Sign in</button>
+  </form>
+  <p class="help">Forgot your password or need an account? Ask the hotel manager.</p>
+</main>
+<script>
+import { sb } from '../../lib/admin';
+
+const f = document.getElementById('f') as HTMLFormElement;
+const err = document.getElementById('err')!;
+const params = new URLSearchParams(location.search);
+// Only return to a page inside /admin, never to another site.
+const next = params.get('next') ?? '';
+const target = /^\/admin[\w./?=&%-]*$/.test(next) && !next.startsWith('//') ? next : '/admin.html';
+if (params.get('denied')) err.textContent = 'This account is not set up as staff. Ask the hotel manager.';
+
+sb.auth.getSession().then(({ data }) => { if (data.session && !params.get('denied')) location.replace(target); });
+
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  err.textContent = '';
+  const email = (f.elements.namedItem('email') as HTMLInputElement).value.trim();
+  const password = (f.elements.namedItem('password') as HTMLInputElement).value;
+  if (!email || !password) { err.textContent = 'Enter your email and password.'; return; }
+  const btn = f.querySelector('button')!;
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) {
+    err.textContent = error.message.includes('Invalid') ? 'Email or password is wrong.' : 'Could not sign in. Please try again.';
+    btn.disabled = false; btn.textContent = 'Sign in';
+    return;
+  }
+  location.replace(target);
+});
+</script>
+</body>
+</html>

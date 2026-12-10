@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "lato",
+        "createdAt": "2026-12-10T18:14:41.210Z",
+        "reason": "Lato is the hotel website's own body font (public/rooms.css); the user asked the admin panel to follow the website's design"
+      }
+    ]
+  }
+}

@@ -1,0 +1,257 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Booking" active="bookings">
+  <p class="lede"><a class="link" href="/admin/bookings.html">&larr; All bookings</a></p>
+  <div id="view" hidden>
+    <div class="spread">
+      <div class="row" style="align-items:center"><span id="tags" class="row" style="align-items:center"></span></div>
+    </div>
+    <div class="actions" id="actions"></div>
+
+    <div class="grid-3">
+      <div class="stack">
+        <section class="card"><h2>Stay</h2><dl class="dl" id="stay"></dl>
+          <h3 style="margin-top:20px">Rooms</h3>
+          <div class="table-wrap"><table class="list"><thead><tr><th>Room</th><th>Rate</th><th>Guests</th><th>Extras</th><th class="num">Price</th></tr></thead><tbody id="rooms"></tbody></table></div>
+        </section>
+        <section class="card"><h2>Guest</h2><dl class="dl" id="guest"></dl></section>
+        <section class="card"><h2>Activity</h2>
+          <ol class="timeline" id="events"></ol>
+          <form id="note-form" class="row" style="margin-top:8px">
+            <label style="flex:1">Add a note to the activity<input name="note" maxlength="2000" placeholder="For example: guest called to say they arrive late" required></label>
+            <button class="btn btn-line" type="submit">Add note</button>
+          </form>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="card"><h2>Payment</h2><table class="sum" id="money"></table><dl class="dl" id="pay" style="margin-top:14px"></dl></section>
+        <section class="card"><h2>Staff notes</h2>
+          <form id="notes-form" class="stack">
+            <label><span class="sr">Staff notes</span><textarea name="internal_notes" maxlength="2000" rows="5" placeholder="Only staff see these notes."></textarea></label>
+            <button class="btn btn-line" type="submit">Save notes</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+  <p class="empty" id="missing" hidden>This booking was not found. <a class="link" href="/admin/bookings.html">Back to bookings</a></p>
+
+  <dialog id="cancel-dlg" aria-labelledby="cancel-h">
+    <form id="cancel-form" method="dialog" novalidate>
+      <h2 id="cancel-h">Cancel booking</h2>
+      <p id="cancel-info" style="margin:0"></p>
+      <label class="money">Refund to the guest<input name="amount" inputmode="decimal" required></label>
+      <p class="hint" id="cancel-how" style="margin:-8px 0 0"></p>
+      <label>Reason<textarea name="reason" required minlength="3" maxlength="500" rows="3" placeholder="For example: guest cancelled by phone; refund as per policy"></textarea></label>
+      <p class="err" id="cancel-err" role="alert"></p>
+      <div class="dlg-actions">
+        <button class="btn btn-line" type="button" value="close" data-close>Keep booking</button>
+        <button class="btn btn-danger" type="submit" id="cancel-go">Cancel booking</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="pay-dlg" aria-labelledby="pay-h">
+    <form id="pay-form" method="dialog" novalidate>
+      <h2 id="pay-h">Record payment at the hotel</h2>
+      <label class="money">Amount received<input name="amount" inputmode="decimal" required></label>
+      <label>Paid by<select name="method"><option>Cash</option><option>Card terminal</option><option>Bank transfer</option><option>DuitNow QR</option><option>Other</option></select></label>
+      <label>Note (optional)<input name="note" maxlength="200" placeholder="Receipt number"></label>
+      <p class="err" id="pay-err" role="alert"></p>
+      <div class="dlg-actions">
+        <button class="btn btn-line" type="button" data-close>Close</button>
+        <button class="btn" type="submit">Record payment</button>
+      </div>
+    </form>
+  </dialog>
+</AdminLayout>
+
+<script>
+import { sb, staffReady, today, fmtDate, fmtTime, rm, esc, badge, statusOf, STATUS, PLAN, SOURCE, run, toast, callFunction, toSen, toRM } from '../../lib/admin';
+
+const id = new URLSearchParams(location.search).get('id') ?? '';
+const $ = (i: string) => document.getElementById(i)!;
+let b: any;
+
+const dlRows = (rows: [string, string][]) => rows.filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+const statusName = (s: string) => STATUS[s]?.label ?? s;
+
+async function load() {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) { $('missing').hidden = false; return; }
+  const { data, error } = await sb.from('bookings')
+    .select('*, booking_rooms(*, room_types(name, standard_guests)), booking_events(*)')
+    .eq('id', id).order('created_at', { referencedTable: 'booking_events' }).maybeSingle();
+  if (error) { toast('Could not load this booking. Please refresh.', 'err'); return; }
+  if (!data) { $('missing').hidden = false; return; }
+  b = data;
+  render();
+}
+
+function render() {
+  const st = statusOf(b), t = today();
+  document.title = `${b.reference} · Staff · Grand Kampar Hotel`;
+  document.querySelector('.page-title')!.textContent = `${b.reference} · ${b.full_name}`;
+  $('tags').innerHTML = `${badge(b)} <span class="tag">${SOURCE[b.source]}</span> <span class="tag">${b.payment_method === 'stripe' ? 'Online payment' : 'Pay at hotel'}</span>${b.is_peak ? ' <span class="tag">Peak or weekend</span>' : ''}`;
+
+  const balance = b.total_sen - (b.paid_sen ?? 0);
+  const phone = b.phone_digits.replace(/^0/, '60');
+  const acts: string[] = [];
+  if (st === 'confirmed') acts.push(`<button class="btn" data-status="checked_in">Check in</button>`);
+  if (st === 'checked_in') acts.push(`<button class="btn" data-status="checked_out">Check out</button>`);
+  if (b.payment_method === 'pay_at_hotel' && balance > 0 && ['confirmed', 'checked_in', 'checked_out'].includes(st))
+    acts.push(`<button class="btn btn-gold" id="pay-open">Record payment (${rm(balance)} due)</button>`);
+  if (st === 'confirmed' && b.check_in <= t) acts.push(`<button class="btn btn-line" data-status="no_show">Mark no-show</button>`);
+  if (st === 'confirmed') acts.push(`<button class="btn btn-danger" id="cancel-open">Cancel booking</button>`);
+  acts.push(`<a class="btn btn-line" href="tel:${esc(b.phone)}">Call</a>`, `<a class="btn btn-line" href="https://wa.me/${phone}" target="_blank" rel="noopener">WhatsApp</a>`);
+  if (b.email) acts.push(`<a class="btn btn-line" href="mailto:${esc(b.email)}?subject=${encodeURIComponent('Your booking ' + b.reference)}">Email</a>`);
+  $('actions').innerHTML = acts.join('');
+
+  $('stay').innerHTML = dlRows([
+    ['Check-in', `${fmtDate(b.check_in, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, from 3:00 pm`],
+    ['Check-out', `${fmtDate(b.check_out, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, by 12:00 noon`],
+    ['Nights', String(b.nights)],
+    ['Arrival time', esc(b.arrival_time)],
+    ['Requests', esc(b.special_requests ?? '')],
+    ['Booked', fmtTime(b.created_at)],
+  ]);
+  $('rooms').innerHTML = b.booking_rooms.map((r: any) => {
+    const kids = r.children_ages.length ? `, ${r.children_ages.length} child${r.children_ages.length > 1 ? 'ren' : ''} (${r.children_ages.join(', ')})` : '';
+    const extras = [r.extra_bed && 'Extra bed', r.breakfast_guests && `${r.breakfast_guests} breakfast${r.breakfast_guests > 1 ? 's' : ''}/day`, r.non_smoking && 'Non-smoking'].filter(Boolean).join(', ');
+    return `<tr><td>${esc(r.room_types.name)}${r.guest_name ? `<small>${esc(r.guest_name)}</small>` : ''}</td><td>${PLAN[r.rate_plan]}</td>
+      <td>${r.adults} adult${r.adults > 1 ? 's' : ''}${kids}</td><td>${extras || '<span class="muted">–</span>'}</td><td class="num">${rm(r.room_sen + r.extras_sen)}</td></tr>`;
+  }).join('');
+
+  $('guest').innerHTML = dlRows([
+    ['Name', esc(`${b.title ? b.title + ' ' : ''}${b.full_name}`)],
+    ['Phone', `<a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>`],
+    ['Email', b.email ? `<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>` : '<span class="muted">Not given</span>'],
+    ['Country', esc(b.country)],
+    ['Nationality', b.is_malaysian ? 'Malaysian' : 'Non-Malaysian'],
+    ['Marketing', b.marketing_opt_in ? 'Agreed to offers by email' : 'No'],
+  ]);
+
+  const line = (k: string, v: number) => (v ? `<tr><td>${k}</td><td>${rm(v)}</td></tr>` : '');
+  $('money').innerHTML = line('Rooms', b.room_sen) + line('Extras', b.extras_sen) + line('Service Tax', b.service_tax_sen)
+    + line('Perak CPT', b.cpt_sen) + line('Tourism Tax', b.tourism_tax_sen) + `<tr class="total"><td>Total</td><td>${rm(b.total_sen)}</td></tr>`;
+  $('pay').innerHTML = dlRows([
+    ['Paid', b.paid_sen ? `${rm(b.paid_sen)}${b.paid_at ? `<small class="muted"> on ${fmtTime(b.paid_at)}</small>` : ''}` : 'Nothing yet'],
+    ['Refunded', b.refund_sen ? rm(b.refund_sen) : ''],
+    ['Still due', b.payment_method === 'pay_at_hotel' && balance > 0 && ['confirmed', 'checked_in', 'checked_out'].includes(st) ? `<b>${rm(balance)}</b>` : ''],
+    ['Stripe payment', b.stripe_payment_intent_id ? `<code>${esc(b.stripe_payment_intent_id)}</code>` : ''],
+  ]);
+
+  $('events').innerHTML = b.booking_events.map((e: any) => {
+    const text = e.kind === 'created' ? `Booking made${e.note ? `: ${esc(e.note)}` : ' on the website'}`
+      : e.kind === 'status' ? `Status changed: ${e.note.split(' -> ').map(statusName).join(' → ')}`
+      : e.kind === 'refund_set' ? esc(e.note.replace(/(\d+) sen/, (_: string, s: string) => rm(Number(s))))
+      : esc(e.note ?? e.kind);
+    return `<li>${text}${e.actor ? ' <span class="muted">(staff)</span>' : ''}<time>${fmtTime(e.created_at)}</time></li>`;
+  }).join('');
+  (document.querySelector('[name=internal_notes]') as HTMLTextAreaElement).value = b.internal_notes ?? '';
+  $('view').hidden = false;
+}
+
+// Status buttons
+$('actions').addEventListener('click', async (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+  if (!btn) return;
+  if (btn.id === 'cancel-open') return openCancel();
+  if (btn.id === 'pay-open') return openPay();
+  const to = btn.dataset.status;
+  if (!to) return;
+  if (to === 'no_show' && !confirm(`Mark ${b.reference} as a no-show? The full amount is kept and the rooms are freed.`)) return;
+  btn.disabled = true;
+  const ok = await run(sb.from('bookings').update({ status: to }).eq('id', b.id).select('id'),
+    { checked_in: 'Guest checked in.', checked_out: 'Guest checked out.', no_show: 'Marked as no-show.' }[to]);
+  if (ok) load(); else btn.disabled = false;
+});
+
+// Cancel with refund
+const cdlg = $('cancel-dlg') as HTMLDialogElement;
+const cform = $('cancel-form') as HTMLFormElement;
+const camount = cform.elements.namedItem('amount') as HTMLInputElement;
+async function openCancel() {
+  const { data: charge, error } = await sb.rpc('cancellation_charge', { p_booking_id: b.id });
+  if (error) { toast('Could not work out the cancellation charge.', 'err'); return; }
+  const paid = (b.paid_sen ?? 0) - (b.refund_sen ?? 0);
+  const suggest = Math.max(paid - (charge ?? 0), 0);
+  $('cancel-info').innerHTML = `Paid so far: <b>${rm(paid)}</b>. By the cancellation policy, cancelling today costs the guest <b>${rm(charge ?? 0)}</b>, so the suggested refund is <b>${rm(suggest)}</b>. You can change it.`;
+  $('cancel-how').textContent = b.payment_method === 'stripe'
+    ? 'Refunded to the guest\'s card through Stripe. It usually reaches them in 5 to 10 working days.'
+    : 'Paid at the hotel: hand this back in cash or by transfer. The panel only records it.';
+  camount.value = toRM(suggest);
+  (cform.elements.namedItem('reason') as HTMLTextAreaElement).value = '';
+  $('cancel-err').textContent = '';
+  updateCancelLabel();
+  cdlg.showModal();
+}
+function updateCancelLabel() {
+  const sen = toSen(camount.value);
+  $('cancel-go').textContent = sen ? `Cancel and refund ${rm(sen)}` : 'Cancel without refund';
+}
+camount.addEventListener('input', updateCancelLabel);
+cform.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const sen = toSen(camount.value);
+  const reason = (cform.elements.namedItem('reason') as HTMLTextAreaElement).value.trim();
+  $('cancel-err').textContent = '';
+  if (sen === null) { $('cancel-err').textContent = 'Enter the refund as an amount, for example 120.00 or 0.'; return; }
+  if (reason.length < 3) { $('cancel-err').textContent = 'Please give a short reason.'; return; }
+  const go = $('cancel-go') as HTMLButtonElement;
+  go.disabled = true;
+  go.textContent = 'Cancelling...';
+  try {
+    const r = await callFunction('cancel-booking', { booking_id: b.id, refund_sen: sen, reason });
+    cdlg.close();
+    toast(r.method === 'card' ? `Cancelled. ${rm(sen)} refunded to the card.` : r.method === 'cash' ? `Cancelled. Hand back ${rm(sen)} to the guest.` : 'Cancelled.');
+    load();
+  } catch (x) {
+    $('cancel-err').textContent = (x as Error).message;
+  } finally {
+    go.disabled = false;
+    updateCancelLabel();
+  }
+});
+
+// Payment at the desk
+const pdlg = $('pay-dlg') as HTMLDialogElement;
+const pform = $('pay-form') as HTMLFormElement;
+function openPay() {
+  (pform.elements.namedItem('amount') as HTMLInputElement).value = toRM(b.total_sen - (b.paid_sen ?? 0));
+  $('pay-err').textContent = '';
+  pdlg.showModal();
+}
+pform.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const sen = toSen((pform.elements.namedItem('amount') as HTMLInputElement).value);
+  if (!sen) { $('pay-err').textContent = 'Enter the amount received, for example 404.56.'; return; }
+  const note = [(pform.elements.namedItem('method') as HTMLSelectElement).value, (pform.elements.namedItem('note') as HTMLInputElement).value.trim()].filter(Boolean).join(', ');
+  const due = b.total_sen - (b.paid_sen ?? 0);
+  if (sen > due) { $('pay-err').textContent = `That is more than the ${rm(due)} still due.`; return; }
+  const go = pform.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  go.disabled = true; // one click, one payment
+  const ok = await run(sb.rpc('admin_record_payment', { p_booking_id: b.id, p_amount_sen: sen, p_note: note }), `Payment of ${rm(sen)} recorded.`);
+  go.disabled = false;
+  if (ok !== null) { pdlg.close(); load(); }
+});
+
+document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach((x) => x.addEventListener('click', () => x.closest('dialog')!.close()));
+
+// Notes
+$('notes-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const v = (document.querySelector('[name=internal_notes]') as HTMLTextAreaElement).value;
+  await run(sb.from('bookings').update({ internal_notes: v.trim() || null }).eq('id', b.id).select('id'), 'Notes saved.');
+});
+$('note-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const input = (e.target as HTMLFormElement).elements.namedItem('note') as HTMLInputElement;
+  const note = input.value.trim();
+  if (!note) return;
+  const ok = await run(sb.from('booking_events').insert({ booking_id: b.id, kind: 'note', note }).select('id'), 'Note added.');
+  if (ok) { input.value = ''; load(); }
+});
+
+staffReady().then(load);
+</script>

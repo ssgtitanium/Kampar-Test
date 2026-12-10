@@ -1,0 +1,130 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Availability" active="availability" wide>
+  <p class="lede">Rooms free each night. Click a number to close rooms for that night, for example when Traveloka or Trip.com fill up.</p>
+  <div class="spread" style="margin-bottom:14px">
+    <div class="row">
+      <button type="button" class="btn btn-line btn-sm" id="prev" aria-label="Earlier dates">&larr; Earlier</button>
+      <label class="row" style="align-items:center;flex-direction:row;gap:8px">Starting<input type="date" id="start"></label>
+      <button type="button" class="btn btn-line btn-sm" id="todayb">Today</button>
+      <button type="button" class="btn btn-line btn-sm" id="next" aria-label="Later dates">Later &rarr;</button>
+    </div>
+    <label class="row" style="align-items:center;flex-direction:row;gap:8px">Show<select id="days"><option value="14">2 weeks</option><option value="28">4 weeks</option></select></label>
+  </div>
+  <div class="cal-wrap"><table class="cal" id="cal"></table></div>
+  <p class="legend"><span><i style="background:var(--wait-bg)"></i>3 or fewer free</span><span><i style="background:var(--bad-bg)"></i>Full</span><span><i style="background:#FBF5EA"></i>Peak season or weekend</span><span>Small text: rooms sold and closed</span></p>
+
+  <div class="grid-2" style="margin-top:24px">
+    <section class="card">
+      <h2>Close rooms</h2>
+      <form id="close-form" class="form-grid">
+        <label class="full">Room type<select name="room"></select></label>
+        <label>From night<input type="date" name="from" required></label>
+        <label>To night<input type="date" name="to" required></label>
+        <label>Rooms to close<input type="number" name="rooms" min="1" value="1" required></label>
+        <label class="full">Reason <span class="hint">(optional)</span><input name="reason" maxlength="200" placeholder="For example: sold on Traveloka, maintenance"></label>
+        <p class="err full" id="close-err" role="alert"></p>
+        <div class="full"><button class="btn" type="submit">Close rooms</button></div>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Closed rooms</h2>
+      <div id="closures"></div>
+    </section>
+  </div>
+</AdminLayout>
+
+<script>
+import { sb, staffReady, today, addDays, fmtDate, esc, run } from '../../lib/admin';
+
+const startEl = document.getElementById('start') as HTMLInputElement;
+const daysEl = document.getElementById('days') as HTMLSelectElement;
+const cf = document.getElementById('close-form') as HTMLFormElement;
+const cv = (n: string) => cf.elements.namedItem(n) as HTMLInputElement;
+let types: any[] = [], peaks: any[] = [];
+startEl.value = today();
+
+const isPeak = (d: string) => [5, 6].includes(new Date(d + 'T00:00:00Z').getUTCDay()) || peaks.some((p) => d >= p.start_date && d <= p.end_date);
+
+async function loadGrid() {
+  const from = startEl.value || today(), n = Number(daysEl.value);
+  const { data, error } = await sb.rpc('admin_availability', { p_from: from, p_days: n });
+  if (error) return;
+  const nights = Array.from({ length: n }, (_, i) => addDays(from, i));
+  const by: Record<string, any> = {};
+  for (const r of data ?? []) by[`${r.room_type}|${r.night}`] = r;
+  const head = `<thead><tr><th class="room" scope="col">Room type</th>${nights.map((d) =>
+    `<th scope="col" class="${isPeak(d) ? 'peak' : ''}">${fmtDate(d, { weekday: 'short' })}<small>${fmtDate(d, { day: 'numeric', month: 'short' })}</small></th>`).join('')}</tr></thead>`;
+  const body = types.map((t) => `<tr><th class="room" scope="row">${esc(t.name)}<small>${t.room_count} rooms</small></th>${nights.map((d) => {
+    const r = by[`${t.code}|${d}`];
+    if (!r) return '<td></td>';
+    const left = Math.max(r.room_count - r.sold - r.closed, 0);
+    const cls = left === 0 ? 'full' : left <= 3 ? 'low' : isPeak(d) ? 'peak' : '';
+    return `<td class="${cls}"><button type="button" data-room="${t.code}" data-night="${d}" aria-label="${esc(t.name)}, ${fmtDate(d)}: ${left} free, ${r.sold} sold, ${r.closed} closed. Close rooms">${left}<small>${r.sold} sold${r.closed ? `, ${r.closed} closed` : ''}</small></button></td>`;
+  }).join('')}</tr>`).join('');
+  document.getElementById('cal')!.innerHTML = head + `<tbody>${body}</tbody>`;
+}
+
+async function loadClosures() {
+  const { data } = await sb.from('room_closures').select('id, room_type_code, start_date, end_date, rooms_closed, reason')
+    .gte('end_date', today()).order('start_date');
+  const name = (c: string) => types.find((t) => t.code === c)?.name ?? c;
+  document.getElementById('closures')!.innerHTML = data?.length
+    ? `<div class="table-wrap"><table class="list"><thead><tr><th>Room type</th><th>Nights</th><th class="num">Rooms</th><th>Reason</th><th><span class="sr">Reopen</span></th></tr></thead><tbody>${data.map((c) =>
+      `<tr><td>${esc(name(c.room_type_code))}</td><td>${fmtDate(c.start_date, { day: 'numeric', month: 'short' })}${c.end_date !== c.start_date ? ` to ${fmtDate(c.end_date, { day: 'numeric', month: 'short' })}` : ''}</td>
+       <td class="num">${c.rooms_closed}</td><td>${esc(c.reason ?? '')}</td>
+       <td><button type="button" class="btn btn-line btn-sm" data-reopen="${c.id}">Reopen<span class="sr"> ${esc(name(c.room_type_code))} ${c.start_date}</span></button></td></tr>`).join('')}</tbody></table></div>`
+    : '<p class="empty">No rooms are closed from today on.</p>';
+}
+
+document.getElementById('cal')!.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-room]');
+  if (!b) return;
+  (cv('room') as unknown as HTMLSelectElement).value = b.dataset.room!;
+  cv('from').value = cv('to').value = b.dataset.night!;
+  cv('rooms').value = '1';
+  cf.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  cv('rooms').focus();
+});
+
+cf.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('close-err')!;
+  err.textContent = '';
+  const room = (cv('room') as unknown as HTMLSelectElement).value, from = cv('from').value, to = cv('to').value, n = Number(cv('rooms').value);
+  const t = types.find((x) => x.code === room);
+  if (!from || !to || to < from) { err.textContent = 'Choose the first and last night, with the last night on or after the first.'; return; }
+  if (!Number.isInteger(n) || n < 1 || n > t.room_count) { err.textContent = `Close between 1 and ${t.room_count} rooms.`; return; }
+  const ok = await run(sb.from('room_closures').insert({ room_type_code: room, start_date: from, end_date: to, rooms_closed: n, reason: cv('reason').value.trim() || null }).select('id'),
+    `${n} ${t.name} closed.`);
+  if (ok) { cv('reason').value = ''; loadGrid(); loadClosures(); }
+});
+
+document.getElementById('closures')!.addEventListener('click', async (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-reopen]');
+  if (!b || !confirm('Reopen these rooms for sale?')) return;
+  const ok = await run(sb.from('room_closures').delete().eq('id', b.dataset.reopen!).select('id'), 'Rooms reopened.');
+  if (ok) { loadGrid(); loadClosures(); }
+});
+
+const shift = (n: number) => { startEl.value = addDays(startEl.value || today(), n); loadGrid(); };
+document.getElementById('prev')!.addEventListener('click', () => shift(-Number(daysEl.value)));
+document.getElementById('next')!.addEventListener('click', () => shift(Number(daysEl.value)));
+document.getElementById('todayb')!.addEventListener('click', () => { startEl.value = today(); loadGrid(); });
+startEl.addEventListener('change', loadGrid);
+daysEl.addEventListener('change', loadGrid);
+
+staffReady().then(async () => {
+  const [t, p] = await Promise.all([
+    sb.from('room_types').select('code, name, room_count').eq('is_active', true).order('sort_order'),
+    sb.from('peak_dates').select('start_date, end_date'),
+  ]);
+  types = t.data ?? []; peaks = p.data ?? [];
+  const sel = cv('room') as unknown as HTMLSelectElement;
+  for (const r of types) sel.add(new Option(r.name, r.code));
+  cv('from').value = cv('to').value = today();
+  loadGrid();
+  loadClosures();
+});
+</script>

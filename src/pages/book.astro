@@ -1,0 +1,344 @@
+---
+import RoomsLayout from '../layouts/RoomsLayout.astro';
+// Direct booking: dates, rooms, guest details, review, then Stripe Checkout. Flow: BOOKING_WORKFLOW.md section 2.
+const arrival: string[] = [];
+for (let m = 15 * 60; m < 24 * 60; m += 30) {
+  const h = Math.floor(m / 60), mm = m % 60;
+  arrival.push(`${h > 12 ? h - 12 : h}:${mm ? '30' : '00'} pm`);
+}
+---
+<RoomsLayout title="Book your stay — Grand Kampar Hotel" description="Book a room at Grand Kampar Hotel, Kampar, and pay securely online." book="#stay">
+<main id="main" class="bk">
+  <div class="band">
+    <p class="eyebrow">Stay with us</p>
+    <h1>Book your stay</h1>
+  </div>
+
+  <div class="bk-wrap">
+    <p class="bk-msg" id="notice" role="status" hidden></p>
+
+    <section id="stay" aria-labelledby="stay-h">
+      <h2 id="stay-h"><span>1</span> Your dates</h2>
+      <form id="dates" class="bk-row" novalidate>
+        <label>Check-in<input type="date" name="checkin" required></label>
+        <label>Check-out<input type="date" name="checkout" required></label>
+        <button class="btn-line" type="submit">Check availability</button>
+      </form>
+      <p class="bk-hint">Check-in from 3:00 pm, check-out by 12:00 noon. Children under 10 stay free.</p>
+      <p class="bk-err" id="dates-err" role="alert"></p>
+    </section>
+
+    <section id="rooms-step" aria-labelledby="rooms-h" hidden>
+      <h2 id="rooms-h"><span>2</span> Choose your rooms</h2>
+      <p class="bk-peak" id="peak" hidden>Your dates include peak season or a weekend, so stricter cancellation rules apply.</p>
+      <ul class="bk-types" id="types"></ul>
+      <h3>Your rooms</h3>
+      <p class="bk-hint" id="no-lines">No rooms chosen yet. Choose a room and a rate above.</p>
+      <ol class="bk-lines" id="lines"></ol>
+    </section>
+
+    <form id="guest" aria-labelledby="guest-h" hidden novalidate>
+      <section>
+        <h2 id="guest-h"><span>3</span> Your details</h2>
+        <div class="bk-grid">
+          <label class="bk-title">Title<select name="title"><option value="">-</option><option>Mr</option><option>Ms</option><option>Mrs</option><option>Dr</option></select></label>
+          <label class="bk-wide">Full name, as on your IC or passport<input name="full_name" autocomplete="name" required maxlength="100"></label>
+          <label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+          <label>Phone<input type="tel" name="phone" autocomplete="tel" required placeholder="+60 12 345 6789" maxlength="40"></label>
+          <label>Country of residence<input name="country" autocomplete="country-name" required value="Malaysia" list="countries" maxlength="60"></label>
+          <fieldset><legend>Nationality</legend>
+            <label class="bk-check"><input type="radio" name="is_malaysian" value="true" required> Malaysian</label>
+            <label class="bk-check"><input type="radio" name="is_malaysian" value="false"> Non-Malaysian (RM 10 Tourism Tax per room per night)</label>
+          </fieldset>
+          <label>Estimated arrival time<select name="arrival_time" required>
+            <option value="">Choose a time</option>
+            {arrival.map((t) => <option>{t}</option>)}
+            <option>After midnight</option><option>Not sure</option>
+          </select></label>
+          <label class="bk-wide">Special requests (optional)<textarea name="special_requests" rows="3" maxlength="500" placeholder="High floor, connecting rooms, accessibility needs. Requests are not guaranteed."></textarea></label>
+        </div>
+        <datalist id="countries"><option>Malaysia</option><option>Singapore</option><option>Indonesia</option><option>Thailand</option><option>Brunei</option><option>China</option><option>India</option><option>Australia</option><option>United Kingdom</option><option>United States</option></datalist>
+      </section>
+
+      <section aria-labelledby="pay-h">
+        <h2 id="pay-h"><span>4</span> Review and pay</h2>
+        <table class="bk-sum"><tbody id="sum"></tbody></table>
+        <h3>Cancellation</h3>
+        <ul class="terms" id="cancel"></ul>
+        <label class="bk-check"><input type="checkbox" name="accepted_terms" required> I agree to the booking terms and the cancellation policy above.</label>
+        <label class="bk-check"><input type="checkbox" name="accepted_privacy" required> I agree to the Privacy Notice (PDPA 2010).</label>
+        <label class="bk-check"><input type="checkbox" name="marketing_opt_in"> Send me offers by email (optional).</label>
+        <p class="bk-err" id="pay-err" role="alert"></p>
+        <button class="btn-book bk-pay" type="submit" id="pay">Pay and confirm</button>
+        <p class="tax">You pay securely on Stripe. Your rooms are held for 30 minutes while you pay.</p>
+      </section>
+    </form>
+  </div>
+</main>
+</RoomsLayout>
+
+<style is:global>
+.bk-wrap{max-width:900px;margin:0 auto;padding:40px 24px 96px}
+.bk h2{display:flex;align-items:center;gap:14px;margin:48px 0 20px;font:400 28px/36px var(--serif);color:var(--heading)}
+.bk h2 span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--ivory);font:700 15px/1 var(--sans)}
+.bk h3{margin:32px 0 12px;font:700 13px/20px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--heading)}
+.bk label{display:flex;flex-direction:column;gap:6px;font:700 13px/18px var(--sans);color:var(--heading)}
+.bk input:not([type=checkbox]):not([type=radio]),.bk select,.bk textarea{min-height:44px;padding:10px 12px;border:1px solid var(--control-border);border-radius:4px;background:#fff;color:var(--heading);font:400 16px/22px var(--sans)}
+.bk-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px}
+.bk-row label{flex:1 1 180px}
+.bk-hint{margin:12px 0 0;font:400 14px/22px var(--sans)}
+.bk-err{margin:12px 0 0;color:var(--error);font:700 14px/22px var(--sans)}
+.bk-err:empty{display:none}
+.bk-msg{margin:0;padding:14px 18px;border:1px solid var(--divider);border-radius:6px;background:#fff;color:var(--heading)}
+.bk-peak{margin:0 0 16px;padding:12px 16px;border:1px solid var(--divider);border-radius:6px;background:#fff;color:var(--heading);font-size:15px}
+.bk-types,.bk-lines{margin:0;padding:0;list-style:none}
+.bk-type{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:center;padding:20px 0;border-bottom:1px solid var(--divider)}
+.bk-type h4{margin:0;font:400 22px/28px var(--serif);color:var(--heading)}
+.bk-type p{margin:2px 0 0;font-size:14px}
+.bk-left{color:var(--error);font-weight:700}
+.bk-plans{display:flex;flex-wrap:wrap;gap:10px}
+.bk-plans button{min-height:44px;padding:8px 16px;border:1px solid var(--action);border-radius:999px;background:#fff;color:var(--action);font:700 13px/18px var(--sans);cursor:pointer;text-align:center}
+.bk-plans button:hover:not(:disabled){background:var(--action);color:var(--ivory)}
+.bk-plans button:disabled{opacity:.45;cursor:not-allowed}
+.bk-plans small{display:block;font-weight:400}
+.bk-line{margin:0 0 16px;padding:20px;border:1px solid var(--divider);border-radius:6px;background:#fff}
+.bk-line header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px;color:var(--heading)}
+.bk-line header b{font:400 20px/26px var(--serif)}
+.bk-line .bk-remove{min-height:44px;padding:0 4px;border:0;background:none;color:var(--label-ink);font:700 12px/16px var(--sans);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.bk-opts{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end}
+.bk-opts label{flex:0 1 auto}
+.bk-check{flex-direction:row!important;align-items:center;gap:10px!important;min-height:44px;font-weight:400!important;font-size:15px!important}
+.bk-check input{width:20px;height:20px;flex:none;accent-color:var(--ink)}
+.bk-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+.bk-grid .bk-wide,.bk-grid fieldset{grid-column:1/-1}
+.bk-grid .bk-title{max-width:120px}
+.bk fieldset{margin:0;padding:0;border:0}
+.bk legend{margin-bottom:4px;font:700 13px/18px var(--sans);color:var(--heading)}
+.bk-sum{width:100%;border-collapse:collapse;font-size:15px;color:var(--heading)}
+.bk-sum td{padding:10px 0;border-bottom:1px solid var(--divider)}
+.bk-sum td+td{text-align:right;white-space:nowrap}
+.bk-sum .bk-total td{border-bottom:0;font:700 18px/26px var(--sans)}
+.bk-pay{width:100%;margin-top:20px;min-height:52px;font-size:15px}
+.bk-pay:disabled{opacity:.6;cursor:wait}
+@media (max-width:767px){
+  .bk-wrap{padding:24px 16px 64px}
+  .bk-type,.bk-grid{grid-template-columns:1fr}
+  .bk-grid .bk-title{max-width:none}
+}
+</style>
+
+<script>
+import { rpc, select, createBooking, ringgit } from '../lib/booking-api';
+import { estimate } from '../lib/price';
+
+type Avail = { room_type: string; name: string; standard_guests: number; rooms_left: number;
+  room_only_total_sen: number; package_total_sen: number; is_peak: boolean };
+type Plan = 'room_only' | 'package';
+type Line = { code: string; plan: Plan; adults: number; children: number[]; extra_bed: boolean; breakfast: number; non_smoking: boolean };
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const datesForm = $<HTMLFormElement>('dates');
+const guestForm = $<HTMLFormElement>('guest');
+const PLAN_NAME: Record<Plan, string> = { room_only: 'Room Only', package: 'Breakfast Package' };
+
+let settings: { service_tax_rate: number; cpt_sen: number; tourism_tax_sen: number; extra_bed_sen: number; breakfast_sen: number; max_rooms: number };
+let info: Record<string, { beds: string; size_m2: number; cpt_applies: boolean }> = {};
+let avail: Avail[] = [];
+let stay = { checkIn: '', checkOut: '', nights: 0, peak: false };
+const lines: Line[] = [];
+
+// "Today" is the hotel's date, not the visitor's.
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }).format(new Date());
+const addDays = (d: string, n: number) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
+const ci = datesForm.elements.namedItem('checkin') as HTMLInputElement;
+const co = datesForm.elements.namedItem('checkout') as HTMLInputElement;
+ci.min = today; co.min = addDays(today, 1);
+const params = new URLSearchParams(location.search);
+if (params.get('checkin')) ci.value = params.get('checkin')!;
+if (params.get('checkout')) co.value = params.get('checkout')!;
+ci.addEventListener('change', () => { co.min = addDays(ci.value || today, 1); if (co.value && co.value <= ci.value) co.value = addDays(ci.value, 1); });
+if (params.get('payment') === 'cancelled') {
+  const n = $('notice'); n.textContent = 'Payment was cancelled, so nothing was charged. You can book again below.'; n.hidden = false;
+}
+
+const ready = Promise.all([
+  select('hotel_settings', 'select=service_tax_rate,cpt_sen,tourism_tax_sen,extra_bed_sen,breakfast_sen,max_rooms'),
+  select('room_types', 'select=code,beds,size_m2,cpt_applies'),
+]).then(([s, r]) => {
+  settings = { ...s[0], service_tax_rate: Number(s[0].service_tax_rate) };
+  info = Object.fromEntries(r.map((x: any) => [x.code, x]));
+});
+
+datesForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = $('dates-err'); err.textContent = '';
+  if (!ci.value || !co.value) { err.textContent = 'Choose your check-in and check-out dates.'; return; }
+  if (co.value <= ci.value) { err.textContent = 'Check-out must be after check-in.'; return; }
+  const btn = datesForm.querySelector('button')!; btn.disabled = true; btn.textContent = 'Checking...';
+  try {
+    await ready;
+    avail = await rpc('get_availability', { p_check_in: ci.value, p_check_out: co.value });
+    stay = { checkIn: ci.value, checkOut: co.value, nights: (Date.parse(co.value) - Date.parse(ci.value)) / 864e5, peak: avail.some((a) => a.is_peak) };
+    lines.length = 0;
+    $('rooms-step').hidden = false;
+    $('peak').hidden = !stay.peak;
+    render();
+    $('rooms-h').scrollIntoView({ behavior: 'smooth' });
+  } catch (x) {
+    err.textContent = (x as Error).message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Check availability';
+  }
+});
+
+const counted = (l: Line) => l.adults + l.children.filter((a) => a >= 10).length;
+const std = (l: Line) => avail.find((a) => a.room_type === l.code)!.standard_guests;
+const breakfastMax = (l: Line) => (l.plan === 'package' ? Math.max(counted(l) - std(l), 0) : counted(l));
+
+function fix(l: Line) {
+  if (counted(l) > std(l)) l.extra_bed = true; // a guest beyond the standard number needs the extra bed
+  l.breakfast = Math.min(l.breakfast, breakfastMax(l));
+}
+
+function render() {
+  const n = stay.nights;
+  $('types').innerHTML = avail.map((a) => {
+    const taken = lines.filter((l) => l.code === a.room_type).length;
+    const full = a.rooms_left - taken <= 0 || lines.length >= settings.max_rooms;
+    const i = info[a.room_type];
+    const left = a.rooms_left === 0 ? '<span class="bk-left">Sold out for these dates</span>'
+      : a.rooms_left <= 5 ? `<span class="bk-left">Only ${a.rooms_left} left</span>` : '';
+    const btn = (plan: Plan, sen: number) =>
+      `<button type="button" data-add="${a.room_type}" data-plan="${plan}" ${full ? 'disabled' : ''}>${PLAN_NAME[plan]}<small>${ringgit(sen)} for ${n} night${n > 1 ? 's' : ''}</small></button>`;
+    return `<li class="bk-type"><div><h4>${esc(a.name)}</h4><p>${i.size_m2} m², ${esc(i.beds)}. Sleeps ${a.standard_guests}, or ${a.standard_guests + 1} with an extra bed. ${left}</p></div>
+      <div class="bk-plans">${btn('room_only', a.room_only_total_sen)}${btn('package', a.package_total_sen)}</div></li>`;
+  }).join('');
+
+  $('no-lines').hidden = lines.length > 0;
+  $('lines').innerHTML = lines.map((l, i) => {
+    const a = avail.find((x) => x.room_type === l.code)!;
+    const s = a.standard_guests, c = counted(l), bmax = breakfastMax(l);
+    const opt = (from: number, to: number, val: number) =>
+      Array.from({ length: to - from + 1 }, (_, k) => from + k).map((v) => `<option ${v === val ? 'selected' : ''}>${v}</option>`).join('');
+    const ages = l.children.map((age, k) =>
+      `<label>Child ${k + 1} age<select id="age-${i}-${k}" data-i="${i}" data-age="${k}">${opt(0, 17, age)}</select></label>`).join('');
+    const over = c > s + 1 ? `<p class="bk-err">The ${esc(a.name)} takes up to ${s + 1} guests aged 10 or over. Remove a guest or add another room.</p>` : '';
+    return `<li class="bk-line"><header><b>Room ${i + 1}: ${esc(a.name)}, ${PLAN_NAME[l.plan]}</b>
+        <button type="button" class="bk-remove" data-remove="${i}">Remove<span class="sr"> room ${i + 1}</span></button></header>
+      <div class="bk-opts">
+        <label>Adults<select id="adults-${i}" data-i="${i}" data-f="adults">${opt(1, s + 1, l.adults)}</select></label>
+        <label>Children<select id="kids-${i}" data-i="${i}" data-f="kids">${opt(0, 4, l.children.length)}</select></label>
+        ${ages}
+        <label class="bk-check"><input type="checkbox" id="bed-${i}" data-i="${i}" data-f="extra_bed" ${l.extra_bed ? 'checked' : ''} ${c > s ? 'disabled' : ''}>
+          Extra bed, ${ringgit(settings.extra_bed_sen)} a night${c > s ? ' (needed for the extra guest)' : ''}</label>
+        ${bmax > 0 ? `<label>${l.plan === 'package' ? 'Breakfast for the extra-bed guest' : 'Breakfast'}, ${ringgit(settings.breakfast_sen)} per person a morning
+          <select id="bf-${i}" data-i="${i}" data-f="breakfast">${opt(0, bmax, l.breakfast)}</select></label>` : ''}
+        <label class="bk-check"><input type="checkbox" id="ns-${i}" data-i="${i}" data-f="non_smoking" ${l.non_smoking ? 'checked' : ''}> Non-smoking room, if available</label>
+      </div>${over}</li>`;
+  }).join('');
+
+  guestForm.hidden = lines.length === 0;
+  if (lines.length) summary();
+}
+
+function summary() {
+  const n = stay.nights;
+  const foreign = (guestForm.elements.namedItem('is_malaysian') as RadioNodeList).value === 'false';
+  const { perLine, tax, cpt, tourism, total } = estimate(lines.map((l) => {
+    const a = avail.find((x) => x.room_type === l.code)!;
+    return { nightly_sen: (l.plan === 'package' ? a.package_total_sen : a.room_only_total_sen) / n,
+      cpt_applies: info[l.code].cpt_applies, extra_bed: l.extra_bed, breakfast: l.breakfast };
+  }), n, settings, foreign);
+  const rows = lines.map((l, i) => {
+    const a = avail.find((x) => x.room_type === l.code)!;
+    const what = [l.extra_bed && 'extra bed', l.breakfast && `${l.breakfast} breakfast${l.breakfast > 1 ? 's' : ''} a morning`].filter(Boolean).join(', ');
+    return `<tr><td>Room ${i + 1}: ${esc(a.name)}, ${PLAN_NAME[l.plan]}${what ? ` + ${what}` : ''}</td><td>${ringgit(perLine[i].room + perLine[i].extras)}</td></tr>`;
+  });
+  $('sum').innerHTML = `<tr><td colspan="2">${fmt(stay.checkIn)} to ${fmt(stay.checkOut)}, ${n} night${n > 1 ? 's' : ''}</td></tr>` + rows.join('') +
+    `<tr><td>Service Tax ${+(settings.service_tax_rate * 100).toFixed(2)}%</td><td>${ringgit(tax)}</td></tr>` +
+    (cpt ? `<tr><td>Perak CPT, ${ringgit(settings.cpt_sen)} per room per night</td><td>${ringgit(cpt)}</td></tr>` : '') +
+    (tourism ? `<tr><td>Tourism Tax, ${ringgit(settings.tourism_tax_sen)} per room per night</td><td>${ringgit(tourism)}</td></tr>` : '') +
+    `<tr class="bk-total"><td>Total</td><td>${ringgit(total)}</td></tr>`;
+
+  // Rules: BOOKING_WORKFLOW.md section 5. Strict days: 7 in peak season, 3 otherwise.
+  const strict = stay.peak ? 7 : 3, ci = stay.checkIn;
+  const plans = [...new Set(lines.map((l) => l.plan))];
+  $('cancel').innerHTML = plans.map((p) => {
+    const free = p === 'package' ? `Free cancellation until ${fmt(addDays(ci, -15))}. ` : 'No free cancellation. ';
+    const half = p === 'package' ? `50% charge from ${fmt(addDays(ci, -14))}. ` : '50% charge if cancelled before then. ';
+    return `<li>${plans.length > 1 ? `<b>${PLAN_NAME[p]}:</b> ` : ''}${free}${half}100% charge from ${fmt(addDays(ci, -strict))}, and for no-shows.</li>`;
+  }).join('');
+}
+
+$('types').addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-add]');
+  if (!b) return;
+  const a = avail.find((x) => x.room_type === b.dataset.add)!;
+  lines.push({ code: a.room_type, plan: b.dataset.plan as Plan, adults: Math.min(2, a.standard_guests), children: [], extra_bed: false, breakfast: 0, non_smoking: false });
+  render();
+  document.getElementById(`adults-${lines.length - 1}`)?.focus();
+});
+
+$('lines').addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-remove]');
+  if (!b) return;
+  lines.splice(Number(b.dataset.remove), 1);
+  render();
+});
+
+$('lines').addEventListener('change', (e) => {
+  const el = e.target as HTMLInputElement & HTMLSelectElement;
+  const l = lines[Number(el.dataset.i)];
+  if (!l) return;
+  if (el.dataset.age !== undefined) l.children[Number(el.dataset.age)] = Number(el.value);
+  else if (el.dataset.f === 'kids') { const k = Number(el.value); l.children = l.children.slice(0, k).concat(Array(Math.max(k - l.children.length, 0)).fill(5)); }
+  else if (el.dataset.f === 'adults') l.adults = Number(el.value);
+  else if (el.dataset.f === 'breakfast') l.breakfast = Number(el.value);
+  else if (el.dataset.f === 'extra_bed') l.extra_bed = el.checked;
+  else if (el.dataset.f === 'non_smoking') l.non_smoking = el.checked;
+  fix(l);
+  const id = el.id;
+  render();
+  document.getElementById(id)?.focus(); // keep the keyboard where it was
+});
+
+guestForm.addEventListener('change', (e) => { if ((e.target as HTMLInputElement).name === 'is_malaysian') summary(); });
+
+guestForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = $('pay-err'); err.textContent = '';
+  if (lines.some((l) => counted(l) > std(l) + 1)) { err.textContent = 'One of your rooms has too many guests. Please adjust it above.'; return; }
+  if (!guestForm.checkValidity()) {
+    const bad = guestForm.querySelector<HTMLInputElement>(':invalid')!;
+    err.textContent = bad.name === 'is_malaysian' ? 'Please tell us your nationality.'
+      : bad.type === 'email' && bad.value ? 'Please enter a valid email address.'
+      : 'Please fill in every required field and tick both agreements.';
+    bad.focus();
+    return;
+  }
+  const f = new FormData(guestForm);
+  const payload = {
+    check_in: stay.checkIn, check_out: stay.checkOut,
+    guest: {
+      title: f.get('title'), full_name: f.get('full_name'), email: f.get('email'), phone: f.get('phone'),
+      country: f.get('country'), is_malaysian: f.get('is_malaysian') === 'true', arrival_time: f.get('arrival_time'),
+      special_requests: f.get('special_requests'), marketing_opt_in: f.get('marketing_opt_in') === 'on',
+      accepted_terms: f.get('accepted_terms') === 'on', accepted_privacy: f.get('accepted_privacy') === 'on',
+    },
+    rooms: lines.map((l) => ({ room_type: l.code, rate_plan: l.plan, adults: l.adults, children_ages: l.children,
+      extra_bed: l.extra_bed, breakfast_guests: l.breakfast, non_smoking: l.non_smoking })),
+  };
+  const btn = $<HTMLButtonElement>('pay'); btn.disabled = true; btn.textContent = 'Holding your rooms...';
+  try {
+    const { url } = await createBooking(payload);
+    btn.textContent = 'Opening secure payment...';
+    location.href = url;
+  } catch (x) {
+    err.textContent = (x as Error).message;
+    btn.disabled = false; btn.textContent = 'Pay and confirm';
+  }
+});
+</script>
