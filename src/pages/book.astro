@@ -341,4 +341,7 @@ guestForm.addEventListener('submit', async (e) => {
     btn.disabled = false; btn.textContent = 'Pay and confirm';
   }
 });
+
+// Arriving from the homepage search with both dates: show the rooms straight away.
+if (ci.value && co.value) datesForm.requestSubmit();
 </script>
