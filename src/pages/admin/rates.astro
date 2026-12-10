@@ -1,0 +1,110 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Rates & peak dates" active="rates" wide>
+  <p class="lede">Changes apply to new bookings only. Bookings already made keep the price they were booked at.</p>
+
+  <section class="card">
+    <h2>Room rates</h2>
+    <div class="table-wrap"><table class="list rates">
+      <thead><tr><th>Room type</th><th>Rooms in hotel</th><th>Room Only / night</th><th>Package / night</th><th>CPT</th><th>On sale</th><th><span class="sr">Save</span></th></tr></thead>
+      <tbody id="rates"></tbody>
+    </table></div>
+    <p class="hint">The Breakfast Package includes breakfast for the room's standard guests and free cancellation until 14 days before arrival.</p>
+  </section>
+
+  <section class="card">
+    <div class="spread"><h2>Peak season dates</h2><label class="check"><input type="checkbox" id="past"> Show past dates</label></div>
+    <p class="muted" style="margin-top:0">Fridays and Saturdays always count as peak. Add holidays and school breaks here. Stays with any peak night use the stricter cancellation rules.</p>
+    <form id="add-peak" class="row" style="margin-bottom:16px">
+      <label style="flex:1 1 220px">Name<input name="label" required maxlength="100" placeholder="For example: Chinese New Year 2028"></label>
+      <label>First night<input type="date" name="start" required></label>
+      <label>Last night<input type="date" name="end" required></label>
+      <button class="btn" type="submit">Add dates</button>
+    </form>
+    <p class="err" id="peak-err" role="alert"></p>
+    <div class="table-wrap"><table class="list">
+      <thead><tr><th>Name</th><th>First night</th><th>Last night</th><th class="num">Nights</th><th><span class="sr">Actions</span></th></tr></thead>
+      <tbody id="peaks"></tbody>
+    </table></div>
+  </section>
+</AdminLayout>
+
+<script>
+import { sb, staffReady, today, nightsBetween, esc, run, toSen, toRM } from '../../lib/admin';
+
+async function loadRates() {
+  const { data } = await sb.from('room_types').select('*').order('sort_order');
+  document.getElementById('rates')!.innerHTML = (data ?? []).map((r) => `<tr data-code="${r.code}">
+    <td><b>${esc(r.name)}</b><small>${esc(r.beds)}, sleeps ${r.standard_guests} (+1 extra bed)</small></td>
+    <td><label class="sr" for="cnt-${r.code}">Rooms in hotel, ${esc(r.name)}</label><input id="cnt-${r.code}" name="room_count" type="number" min="0" max="999" value="${r.room_count}" style="width:76px"></td>
+    <td><label class="money"><span class="sr">Room Only, ${esc(r.name)}</span><input name="room_only" inputmode="decimal" value="${toRM(r.room_only_sen)}" style="width:118px"></label></td>
+    <td><label class="money"><span class="sr">Breakfast Package, ${esc(r.name)}</span><input name="package" inputmode="decimal" value="${toRM(r.package_sen)}" style="width:118px"></label></td>
+    <td><label class="check"><input type="checkbox" name="cpt_applies" ${r.cpt_applies ? 'checked' : ''}><span class="sr">CPT applies, ${esc(r.name)}</span></label></td>
+    <td><label class="check"><input type="checkbox" name="is_active" ${r.is_active ? 'checked' : ''}><span class="sr">On sale, ${esc(r.name)}</span></label></td>
+    <td><button type="button" class="btn btn-sm" data-save disabled>Save<span class="sr"> ${esc(r.name)}</span></button></td></tr>`).join('');
+}
+
+const rates = document.getElementById('rates')!;
+rates.addEventListener('input', (e) => (e.target as HTMLElement).closest('tr')!.querySelector<HTMLButtonElement>('[data-save]')!.disabled = false);
+rates.addEventListener('change', (e) => (e.target as HTMLElement).closest('tr')!.querySelector<HTMLButtonElement>('[data-save]')!.disabled = false);
+rates.addEventListener('click', async (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-save]');
+  if (!btn) return;
+  const tr = btn.closest('tr')!;
+  const val = (n: string) => tr.querySelector<HTMLInputElement>(`[name=${n}]`)!;
+  const ro = toSen(val('room_only').value), pk = toSen(val('package').value), cnt = Number(val('room_count').value);
+  if (!ro || !pk) return alert('Enter both prices, for example 188.00.');
+  if (!Number.isInteger(cnt) || cnt < 0) return alert('Enter the number of rooms as a whole number.');
+  if (pk < ro && !confirm('The Breakfast Package is cheaper than Room Only. Save anyway?')) return;
+  btn.disabled = true;
+  const ok = await run(sb.from('room_types').update({ room_only_sen: ro, package_sen: pk, room_count: cnt,
+    cpt_applies: val('cpt_applies').checked, is_active: val('is_active').checked }).eq('code', tr.dataset.code!).select('code'), 'Rates saved.');
+  if (!ok) btn.disabled = false;
+});
+
+async function loadPeaks() {
+  const showPast = (document.getElementById('past') as HTMLInputElement).checked;
+  let q = sb.from('peak_dates').select('*').order('start_date');
+  if (!showPast) q = q.gte('end_date', today());
+  const { data } = await q;
+  document.getElementById('peaks')!.innerHTML = data?.length ? data.map((p) => `<tr data-id="${p.id}">
+    <td><label class="sr" for="pl-${p.id}">Name</label><input id="pl-${p.id}" name="label" maxlength="100" value="${esc(p.label)}" style="width:100%"></td>
+    <td><input type="date" name="start" value="${p.start_date}" aria-label="First night, ${esc(p.label)}"></td>
+    <td><input type="date" name="end" value="${p.end_date}" aria-label="Last night, ${esc(p.label)}"></td>
+    <td class="num">${nightsBetween(p.start_date, p.end_date) + 1}</td>
+    <td style="white-space:nowrap"><button type="button" class="btn btn-sm" data-psave>Save</button> <button type="button" class="btn btn-danger btn-sm" data-pdel>Delete</button></td></tr>`).join('')
+    : '<tr><td colspan="5" class="empty">No peak dates yet.</td></tr>';
+}
+
+document.getElementById('peaks')!.addEventListener('click', async (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+  if (!btn) return;
+  const tr = btn.closest<HTMLElement>('tr')!;
+  const val = (n: string) => tr.querySelector<HTMLInputElement>(`[name=${n}]`)!.value;
+  if (btn.hasAttribute('data-pdel')) {
+    if (!confirm(`Delete "${val('label')}"? Those nights stop counting as peak for new bookings.`)) return;
+    if (await run(sb.from('peak_dates').delete().eq('id', tr.dataset.id!).select('id'), 'Peak dates deleted.')) loadPeaks();
+  } else if (btn.hasAttribute('data-psave')) {
+    if (!val('label').trim() || !val('start') || val('end') < val('start')) return alert('Give a name, and a last night on or after the first night.');
+    if (await run(sb.from('peak_dates').update({ label: val('label').trim(), start_date: val('start'), end_date: val('end') }).eq('id', tr.dataset.id!).select('id'), 'Peak dates saved.')) loadPeaks();
+  }
+});
+
+const add = document.getElementById('add-peak') as HTMLFormElement;
+add.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const v = (n: string) => (add.elements.namedItem(n) as HTMLInputElement).value;
+  const err = document.getElementById('peak-err')!;
+  err.textContent = '';
+  if (!v('label').trim() || !v('start') || !v('end')) { err.textContent = 'Give a name, a first night and a last night.'; return; }
+  if (v('end') < v('start')) { err.textContent = 'The last night must be on or after the first night.'; return; }
+  if (await run(sb.from('peak_dates').insert({ label: v('label').trim(), start_date: v('start'), end_date: v('end') }).select('id'), 'Peak dates added.')) {
+    add.reset();
+    loadPeaks();
+  }
+});
+document.getElementById('past')!.addEventListener('change', loadPeaks);
+
+staffReady().then(() => { loadRates(); loadPeaks(); });
+</script>

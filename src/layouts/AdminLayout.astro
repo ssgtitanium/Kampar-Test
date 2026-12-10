@@ -1,0 +1,135 @@
+---
+// Staff admin shell: ink sidebar like the website's header band, quick search, and the sign-in check.
+// Pages put their content in the default slot and wait for staffReady() before loading data.
+interface Props { title: string; active: string; wide?: boolean }
+const { title, active, wide = false } = Astro.props;
+const nav = [
+  ['today', '/admin.html', 'Today', 'M3 10h18M7 3v4M17 3v4M5 6h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z'],
+  ['bookings', '/admin/bookings.html', 'Bookings', 'M4 6h16M4 12h16M4 18h10'],
+  ['new', '/admin/new.html', 'New booking', 'M12 5v14M5 12h14'],
+  ['availability', '/admin/availability.html', 'Availability', 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
+  ['rates', '/admin/rates.html', 'Rates & peak dates', 'M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.8 5 3.4 5 1.6 5 3.6-2.2 3-5 3-5-1.1-5-3'],
+  ['settings', '/admin/settings.html', 'Settings', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'],
+];
+---
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{title} · Staff · Grand Kampar Hotel</title>
+<meta name="theme-color" content="#0E2A30">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antic+Didone&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body class="locked">
+<a class="skip" href="#main">Skip to content</a>
+<aside class="side" id="side">
+  <a class="side-brand" href="/admin.html"><img src="/crest.png" alt="" width="64" height="32"><span>Grand Kampar<small>Staff</small></span></a>
+  <nav aria-label="Admin">
+    {nav.map(([key, href, label, d]) => (
+      <a href={href} aria-current={key === active ? 'page' : undefined}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d={d} /></svg>{label}
+      </a>
+    ))}
+  </nav>
+  <div class="side-foot">
+    <span id="who" class="who"></span>
+    <button type="button" id="signout" class="link">Sign out</button>
+    <a class="link" href="/" target="_blank" rel="noopener">Open website</a>
+  </div>
+</aside>
+<div class="shell">
+  <header class="bar">
+    <button type="button" class="menu" id="menu" aria-controls="side" aria-expanded="false"><span class="sr">Menu</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="qs" role="search">
+      <label class="sr" for="qs">Find a booking</label>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>
+      <input id="qs" type="search" placeholder="Find a booking: reference, name, phone or email" autocomplete="off"
+        role="combobox" aria-expanded="false" aria-controls="qs-list" aria-autocomplete="list">
+      <kbd>/</kbd>
+      <ul id="qs-list" role="listbox" hidden></ul>
+    </div>
+    <a class="btn btn-gold bar-new" href="/admin/new.html">+ New booking</a>
+  </header>
+  <main id="main" class={wide ? 'main wide' : 'main'}>
+    <h1 class="page-title">{title}</h1>
+    <slot />
+  </main>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+import { sb, staffReady, searchFilter, esc, fmtDate, badge } from '../lib/admin';
+
+staffReady().then((user) => {
+  document.body.classList.remove('locked');
+  document.getElementById('who')!.textContent = user.email ?? '';
+});
+document.getElementById('signout')!.addEventListener('click', async () => {
+  await sb.auth.signOut();
+  location.href = '/admin/login.html';
+});
+sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') location.href = '/admin/login.html'; });
+
+const menu = document.getElementById('menu')!;
+const setMenu = (open: boolean) => { document.body.classList.toggle('nav-open', open); menu.setAttribute('aria-expanded', String(open)); };
+menu.addEventListener('click', (e) => { e.stopPropagation(); setMenu(!document.body.classList.contains('nav-open')); });
+// On a phone the open menu covers the menu button: tapping outside it or pressing Escape closes it.
+document.querySelector('.shell')!.addEventListener('click', () => setMenu(false));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+
+// Quick search: type, then pick a booking with the arrow keys or the mouse. "/" jumps here from anywhere.
+const qs = document.getElementById('qs') as HTMLInputElement;
+const list = document.getElementById('qs-list')!;
+let timer = 0, active = -1, results: any[] = [];
+const close = () => { list.hidden = true; qs.setAttribute('aria-expanded', 'false'); active = -1; };
+const open = (id: string) => { location.href = `/admin/booking.html?id=${id}`; };
+function paint() {
+  list.innerHTML = results.length
+    ? results.map((b, i) => `<li role="option" id="qs-${i}" data-id="${b.id}" aria-selected="${i === active}">
+        <b>${esc(b.reference)}</b> ${esc(b.full_name)}<span>${fmtDate(b.check_in, { day: 'numeric', month: 'short' })} to ${fmtDate(b.check_out, { day: 'numeric', month: 'short', year: 'numeric' })} ${badge(b)}</span></li>`).join('')
+    : `<li class="qs-none">No bookings match "${esc(qs.value)}". <a href="/admin/bookings.html?q=${encodeURIComponent(qs.value)}">Search all bookings</a></li>`;
+  list.hidden = false;
+  qs.setAttribute('aria-expanded', 'true');
+  qs.setAttribute('aria-activedescendant', active >= 0 ? `qs-${active}` : '');
+}
+qs.addEventListener('input', () => {
+  clearTimeout(timer);
+  const f = searchFilter(qs.value);
+  if (!f) return close();
+  timer = window.setTimeout(async () => {
+    await staffReady();
+    const { data } = await sb.from('bookings').select('id, reference, full_name, check_in, check_out, status, hold_expires_at')
+      .or(f).order('check_in', { ascending: false }).limit(8);
+    results = data ?? [];
+    active = results.length ? 0 : -1;
+    paint();
+  }, 250);
+});
+qs.addEventListener('keydown', (e) => {
+  if (list.hidden) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    active = (active + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % Math.max(results.length, 1);
+    paint();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (results[active]) open(results[active].id);
+    else location.href = `/admin/bookings.html?q=${encodeURIComponent(qs.value)}`;
+  } else if (e.key === 'Escape') close();
+});
+list.addEventListener('mousedown', (e) => {
+  const li = (e.target as HTMLElement).closest<HTMLElement>('[data-id]');
+  if (li) open(li.dataset.id!);
+});
+qs.addEventListener('blur', () => setTimeout(close, 150));
+document.addEventListener('keydown', (e) => {
+  const t = e.target as HTMLElement;
+  if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) { e.preventDefault(); qs.focus(); }
+});
+</script>
+</body>
+</html>

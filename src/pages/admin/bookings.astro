@@ -1,0 +1,166 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+const statuses = [
+  ['confirmed', 'Confirmed'], ['checked_in', 'In house'], ['pending_payment', 'Awaiting payment'],
+  ['checked_out', 'Checked out'], ['cancelled', 'Cancelled'], ['no_show', 'No-show'], ['expired', 'Expired'],
+];
+---
+<AdminLayout title="Bookings" active="bookings" wide>
+  <p class="lede">Filters stay in the address, so you can bookmark a view or go back to it.</p>
+  <form class="filters" id="filters" role="search" aria-label="Filter bookings">
+    <div class="filter-row">
+      <label style="flex:1 1 280px">Search<input type="search" name="q" placeholder="Reference, name, phone or email" autocomplete="off"></label>
+      <label>Sort<select name="sort"><option value="arrival">Arrival, soonest first</option><option value="arrival_desc">Arrival, latest first</option><option value="newest">Newest bookings first</option></select></label>
+    </div>
+    <fieldset>
+      <legend>Status</legend>
+      <div class="chips" id="chips">
+        {statuses.map(([v, l]) => <button type="button" class="chip" data-status={v} aria-pressed="false">{l}</button>)}
+        <button type="button" class="chip" id="all-status" aria-pressed="false">All</button>
+      </div>
+    </fieldset>
+    <div class="filter-row">
+      <label>Dates are<select name="on"><option value="arrival">Arrival date</option><option value="stay">Staying on</option></select></label>
+      <label>From<input type="date" name="from"></label>
+      <label>To<input type="date" name="to"></label>
+      <div class="quick" aria-label="Quick dates">
+        <button type="button" class="chip" data-range="today">Today</button>
+        <button type="button" class="chip" data-range="tomorrow">Tomorrow</button>
+        <button type="button" class="chip" data-range="week">Next 7 days</button>
+        <button type="button" class="chip" data-range="month">Next 30 days</button>
+        <button type="button" class="chip" data-range="">Any date</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <label>Room type<select name="room"><option value="">All room types</option></select></label>
+      <label>Rate<select name="plan"><option value="">All rates</option><option value="room_only">Room Only</option><option value="package">Breakfast Package</option></select></label>
+      <label>Booked by<select name="source"><option value="">Anyone</option><option value="website">Website</option><option value="phone">Phone</option><option value="walk_in">Walk-in</option></select></label>
+      <label>Payment<select name="pay"><option value="">Any</option><option value="paid">Paid</option><option value="unpaid">Still to pay at hotel</option></select></label>
+      <button type="button" class="link" id="clear-filters" style="align-self:center">Clear all filters</button>
+    </div>
+  </form>
+  <p class="count" id="count" role="status" aria-live="polite"></p>
+  <div class="table-wrap"><table class="list">
+    <thead><tr><th>Booking</th><th>Guest</th><th>Stay</th><th>Rooms</th><th>Booked by</th><th class="num">Total</th><th class="num">Paid</th><th>Status</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p style="text-align:center;margin-top:16px"><button type="button" class="btn btn-line" id="more" hidden>Show more</button></p>
+</AdminLayout>
+
+<script>
+import { sb, staffReady, today, addDays, fmtDate, rm, esc, badge, searchFilter, SOURCE, toast } from '../../lib/admin';
+
+const PAGE = 50;
+const DEFAULT_STATUS = ['confirmed', 'checked_in', 'pending_payment'];
+const form = document.getElementById('filters') as HTMLFormElement;
+const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement;
+const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-status]')];
+let offset = 0, timer = 0, seq = 0;
+
+// Read the filters from the address.
+const P = new URLSearchParams(location.search);
+for (const n of ['q', 'sort', 'on', 'from', 'to', 'room', 'plan', 'source', 'pay']) if (P.get(n)) field(n).value = P.get(n)!;
+const initial = P.has('status') ? P.get('status')!.split(',').filter(Boolean) : DEFAULT_STATUS;
+chips.forEach((c) => c.setAttribute('aria-pressed', String(initial.includes(c.dataset.status!))));
+
+const selected = () => chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.status!);
+
+function saveToAddress() {
+  const p = new URLSearchParams();
+  for (const n of ['q', 'sort', 'on', 'from', 'to', 'room', 'plan', 'source', 'pay']) {
+    const v = field(n).value;
+    if (v && !(n === 'sort' && v === 'arrival') && !(n === 'on' && v === 'arrival')) p.set(n, v);
+  }
+  const s = selected();
+  if (s.join() !== DEFAULT_STATUS.join()) p.set('status', s.join(','));
+  history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+}
+
+async function load(append = false) {
+  const mine = ++seq; // ignore answers to older searches that arrive late
+  if (!append) offset = 0;
+  const v = (n: string) => field(n).value;
+  const inner = v('room') || v('plan');
+  let q = sb.from('bookings').select(
+    'id, reference, full_name, phone, check_in, check_out, nights, status, hold_expires_at, total_sen, paid_sen, refund_sen, payment_method, source, rooms:booking_rooms(room_type_code, rate_plan)'
+      + (inner ? ', f:booking_rooms!inner(room_type_code, rate_plan)' : ''), { count: 'exact' });
+  const s = selected();
+  if (s.length) q = q.in('status', s);
+  const f = searchFilter(v('q'));
+  if (f) q = q.or(f);
+  if (v('on') === 'stay') {
+    if (v('from')) q = q.gt('check_out', v('from'));
+    if (v('to')) q = q.lte('check_in', v('to'));
+  } else {
+    if (v('from')) q = q.gte('check_in', v('from'));
+    if (v('to')) q = q.lte('check_in', v('to'));
+  }
+  if (v('room')) q = q.eq('f.room_type_code', v('room'));
+  if (v('plan')) q = q.eq('f.rate_plan', v('plan'));
+  if (v('source')) q = q.eq('source', v('source'));
+  if (v('pay') === 'paid') q = q.not('paid_sen', 'is', null);
+  if (v('pay') === 'unpaid') q = q.eq('payment_method', 'pay_at_hotel').is('paid_sen', null);
+  q = v('sort') === 'newest' ? q.order('created_at', { ascending: false })
+    : q.order('check_in', { ascending: v('sort') !== 'arrival_desc' }).order('created_at');
+  const { data, count, error } = await q.range(offset, offset + PAGE - 1);
+  if (mine !== seq) return;
+  if (error) { console.error(error); toast('Could not load bookings. Please try again.', 'err'); return; }
+
+  const html = (data ?? []).map((b: any) => {
+    const n: Record<string, number> = {};
+    for (const r of b.rooms) n[r.room_type_code] = (n[r.room_type_code] ?? 0) + 1;
+    const plans = [...new Set(b.rooms.map((r: any) => (r.rate_plan === 'package' ? 'Package' : 'Room Only')))].join(', ');
+    const paid = b.paid_sen ? rm(b.paid_sen - (b.refund_sen ?? 0)) + (b.refund_sen ? `<small>${rm(b.refund_sen)} refunded</small>` : '')
+      : b.payment_method === 'pay_at_hotel' ? '<span class="badge st-wait">At hotel</span>' : '<span class="muted">–</span>';
+    return `<tr data-href="/admin/booking.html?id=${b.id}">
+      <td class="ref"><a href="/admin/booking.html?id=${b.id}">${esc(b.reference)}</a></td>
+      <td>${esc(b.full_name)}<small>${esc(b.phone)}</small></td>
+      <td>${fmtDate(b.check_in, { weekday: 'short', day: 'numeric', month: 'short' })} to ${fmtDate(b.check_out, { day: 'numeric', month: 'short', year: 'numeric' })}<small>${b.nights} night${b.nights > 1 ? 's' : ''}</small></td>
+      <td>${Object.entries(n).map(([c, k]) => (k > 1 ? `${k}× ${c}` : c)).join(', ')}<small>${plans}</small></td>
+      <td>${SOURCE[b.source]}</td>
+      <td class="num">${rm(b.total_sen)}</td>
+      <td class="num">${paid}</td>
+      <td>${badge(b)}</td></tr>`;
+  }).join('');
+  const rows = document.getElementById('rows')!;
+  if (append) rows.insertAdjacentHTML('beforeend', html);
+  else rows.innerHTML = html || '<tr><td colspan="8" class="empty">No bookings match these filters. Try clearing a filter or choosing more statuses.</td></tr>';
+  offset += data?.length ?? 0;
+  document.getElementById('count')!.textContent = count ? `Showing ${offset} of ${count} booking${count > 1 ? 's' : ''}` : '';
+  document.getElementById('more')!.hidden = offset >= (count ?? 0);
+}
+
+const reload = () => { saveToAddress(); load(); };
+form.addEventListener('change', (e) => { if ((e.target as HTMLElement).getAttribute('name') !== 'q') reload(); });
+form.addEventListener('submit', (e) => { e.preventDefault(); reload(); });
+field('q').addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(reload, 300); });
+chips.forEach((c) => c.addEventListener('click', () => { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); reload(); }));
+document.getElementById('all-status')!.addEventListener('click', () => {
+  const all = chips.every((c) => c.getAttribute('aria-pressed') === 'true');
+  chips.forEach((c) => c.setAttribute('aria-pressed', String(!all)));
+  reload();
+});
+document.querySelectorAll<HTMLButtonElement>('[data-range]').forEach((b) => b.addEventListener('click', () => {
+  const t = today();
+  const r: Record<string, [string, string]> = { today: [t, t], tomorrow: [addDays(t, 1), addDays(t, 1)], week: [t, addDays(t, 6)], month: [t, addDays(t, 29)] };
+  [field('from').value, field('to').value] = r[b.dataset.range!] ?? ['', ''];
+  reload();
+}));
+document.getElementById('clear-filters')!.addEventListener('click', () => {
+  form.reset();
+  chips.forEach((c) => c.setAttribute('aria-pressed', String(DEFAULT_STATUS.includes(c.dataset.status!))));
+  reload();
+});
+document.getElementById('more')!.addEventListener('click', () => load(true));
+document.getElementById('rows')!.addEventListener('click', (e) => {
+  const row = (e.target as HTMLElement).closest<HTMLElement>('tr[data-href]');
+  if (row && !(e.target as HTMLElement).closest('a')) location.href = row.dataset.href!;
+});
+
+staffReady().then(async () => {
+  const { data } = await sb.from('room_types').select('code, name').order('sort_order');
+  const sel = field('room') as HTMLSelectElement;
+  for (const r of data ?? []) sel.add(new Option(r.name, r.code, false, r.code === P.get('room')));
+  load();
+});
+</script>
